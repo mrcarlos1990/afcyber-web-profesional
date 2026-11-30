@@ -25,7 +25,7 @@ from dotenv import load_dotenv
 from flask import Flask, Response, abort, current_app, flash, has_request_context, redirect, render_template, request, send_file, send_from_directory, session, url_for
 from PIL import Image as PillowImage, ImageOps, UnidentifiedImageError
 from flask_login import current_user, login_required, login_user, logout_user
-from sqlalchemy import inspect as sa_inspect
+from sqlalchemy import inspect as sa_inspect, text as sa_text
 from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.utils import secure_filename
 from resend_client import send_email as send_resend_email
@@ -181,6 +181,18 @@ def should_auto_create_db():
     return is_debug_mode() or os.getenv("AUTO_CREATE_DB", "0").lower() in {"1", "true", "yes", "on"}
 
 
+def should_validate_db_on_startup():
+    return env_flag("VALIDATE_DATABASE_ON_STARTUP", default=False)
+
+
+def database_connect_timeout():
+    try:
+        value = int(os.getenv("DB_CONNECT_TIMEOUT_SECONDS", "5"))
+    except (TypeError, ValueError):
+        value = 5
+    return max(1, min(value, 30))
+
+
 def is_migration_command():
     args = [arg.lower() for arg in sys.argv[1:]]
     return "db" in args or os.getenv("SKIP_DB_BOOTSTRAP", "0") == "1"
@@ -257,7 +269,12 @@ def create_app():
         database_url = database_url.replace("postgresql://", "postgresql+psycopg://", 1)
     require_production_runtime(database_url)
     secure_cookie = os.getenv("SESSION_COOKIE_SECURE", "0" if is_debug_mode() else "1") == "1"
-    engine_options = {"pool_pre_ping": True} if database_url.startswith("postgresql") else {}
+    engine_options = {}
+    if database_url.startswith("postgresql"):
+        engine_options = {
+            "pool_pre_ping": True,
+            "connect_args": {"connect_timeout": database_connect_timeout()},
+        }
 
     app.config["SECRET_KEY"] = get_secret_key()
     app.config["SQLALCHEMY_DATABASE_URI"] = database_url
@@ -285,6 +302,18 @@ def create_app():
         Migrate(app, db)
     login_manager.init_app(app)
 
+    @app.cli.command("validate-db")
+    def validate_db_command():
+        """Validate the production schema in an explicit, controlled command."""
+        validate_database_schema()
+        print("Database schema is valid.")
+
+    @app.cli.command("seed-db")
+    def seed_db_command():
+        """Seed default content explicitly instead of during worker startup."""
+        seed_database()
+        print("Database seed completed.")
+
     register_filters(app)
     register_security(app)
     register_routes(app)
@@ -297,9 +326,9 @@ def create_app():
         if not is_migration_command():
             if should_auto_create_db():
                 db.create_all()
-            else:
+                seed_database()
+            elif should_validate_db_on_startup():
                 validate_database_schema()
-            seed_database()
 
     return app
 
@@ -1522,6 +1551,22 @@ def register_routes(app):
                 "quote_nonce": session["quote_nonce"],
                 "public_portfolio_available": bool(get_settings().show_portfolio and get_public_projects())}
 
+    @app.route("/health", methods=["GET", "HEAD"])
+    def health():
+        """Liveness check that does not depend on PostgreSQL or application data."""
+        return {"status": "ok"}, 200
+
+    @app.route("/ready", methods=["GET", "HEAD"])
+    def ready():
+        """Readiness check for monitoring the database-backed application."""
+        try:
+            db.session.execute(sa_text("SELECT 1"))
+            return {"status": "ready"}, 200
+        except Exception as error:
+            db.session.rollback()
+            current_app.logger.warning("readiness_check_failed type=%s", type(error).__name__)
+            return {"status": "not_ready"}, 503
+
     @app.get("/servicios", defaults={"catalog": "services"})
     @app.get("/portafolio", defaults={"catalog": "portfolio"})
     @app.get("/nosotros", defaults={"catalog": "about"})
@@ -1573,6 +1618,11 @@ def register_routes(app):
             "public/legal.html", legal_document=document, page_title=legal["name"] + " | AFCyber Solutions", page_canonical=legal["url"],
             social_links=get_public_social_links(),
         )
+
+    @app.route("/", methods=["HEAD"])
+    def index_head():
+        """Answer uptime HEAD probes without rendering the database-backed home page."""
+        return Response(status=200)
 
     @app.get("/")
     def index():
@@ -1888,8 +1938,43 @@ def register_routes(app):
 
     @app.errorhandler(500)
     def server_error(error):
-        db.session.rollback()
-        return render_template("public/error.html", code=500, title="Error interno", message="Ocurrió un problema temporal. Intenta nuevamente o contáctanos por WhatsApp."), 500
+        try:
+            db.session.rollback()
+        except Exception:
+            current_app.logger.warning("error_handler_rollback_failed")
+        try:
+            body = render_template(
+                "public/error.html",
+                code=500,
+                title="Error interno",
+                message="Ocurrió un problema temporal. Intenta nuevamente o contáctanos por WhatsApp.",
+            )
+        except Exception:
+            current_app.logger.warning("server_error_page_render_failed")
+            body = (
+                "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\">"
+                "<title>Error interno</title></head><body>"
+                "<h1>Error interno</h1><p>Ocurrió un problema temporal. Intenta nuevamente.</p>"
+                "</body></html>"
+            )
+        return body, 500
+
+    @app.errorhandler(SQLAlchemyError)
+    def database_error(error):
+        """Return a controlled response without logging connection details."""
+        current_app.logger.error("database_request_failed type=%s", type(error).__name__)
+        try:
+            db.session.rollback()
+        except Exception:
+            current_app.logger.warning("database_error_rollback_failed")
+        return Response(
+            "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\">"
+            "<title>Error interno</title></head><body>"
+            "<h1>Error interno</h1><p>Ocurrió un problema temporal. Intenta nuevamente.</p>"
+            "</body></html>",
+            status=500,
+            mimetype="text/html",
+        )
 
 
 def get_public_testimonials():
