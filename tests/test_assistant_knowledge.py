@@ -294,7 +294,7 @@ class KnowledgeTests(AssistantCase):
     def test_untrusted_pages_and_actions(self):
         for page in ["/programas/no-existe", "javascript:alert(1)", "/admin", "/programas/../multinegocios"]:
             self.assertIn("Soy el asistente virtual", self.talk("!inicio", page=page)["text"])
-        for action in ["!funcion:999999", "!modulo:multinegocios:999", "!producto:agua-express", "!paso:abc:1", "!solicitar:todo", "!comparar:multinegocios:multinegocios", "!" + "x" * 200]:
+        for action in ["!funcion:999999", "!modulo:multinegocios:999", "!producto:programa-inexistente", "!paso:abc:1", "!solicitar:todo", "!comparar:multinegocios:multinegocios", "!" + "x" * 200]:
             self.assertTrue(self.talk(action)["text"])
         with self.app.app_context():
             KnowledgeItem.query.filter_by(name="Cerrar la caja").one().published = False
