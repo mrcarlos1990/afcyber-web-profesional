@@ -96,10 +96,10 @@ def edition(product, release):
     }
 
 
-def legacy_editions(product):
+def legacy_editions(product, profile=None):
     """Descargas anteriores al control de versiones: archivo único del programa o módulo de Préstamos."""
     result = []
-    profile = db.session.get(ProductProfile, product.id)
+    profile = profile or db.session.get(ProductProfile, product.id)
     if profile and profile.legacy_id == "prestamos-enterprise":
         from app import private_path
         from enterprise_android import android_min_sdk_label, current_android_app_version
@@ -128,6 +128,7 @@ def catalogue(device="otro"):
     """Productos públicos con sus ediciones reales; nunca supone que existe un archivo."""
     programs = {p.id: p for p in Program.query.filter_by(deleted_at=None, status="publicado", is_active=True)}
     current = current_releases(list(programs))
+    profiles = {p.product_id: p for p in ProductProfile.query.all()}
     result = []
     for source in catalog_products():
         product = programs.get(source.get("program_id"))
@@ -135,7 +136,7 @@ def catalogue(device="otro"):
         if product:
             items = [edition(product, r) for r in current.get(product.id, [])]
             covered = {item["platform"] for item in items}
-            items += [item for item in legacy_editions(product) if item["platform"] not in covered]
+            items += [item for item in legacy_editions(product, profiles.get(product.id)) if item["platform"] not in covered]
         items.sort(key=lambda item: item["platform"] != device)
         platforms = {item["platform"] for item in items} | {p for p in PLATFORMS if p in (source.get("platform") or "").lower()}
         result.append(dict(source, editions=items, platforms=sorted(platforms), featured=bool(product and product.is_featured)))
@@ -151,16 +152,24 @@ SECTORS = [
 ]
 
 
-def product_screens(product_id):
+def visible_screens():
+    """Capturas de todos los productos en una sola consulta."""
     from enterprise_media import ProductImage
-    images = ProductImage.query.filter_by(product_id=product_id, visible=True).order_by(ProductImage.is_cover.desc(), ProductImage.position, ProductImage.id)
-    return [{"record": image, "landscape": image.width > image.height} for image in images]
+    result = {}
+    for image in ProductImage.query.filter_by(visible=True).order_by(ProductImage.is_cover.desc(), ProductImage.position, ProductImage.id):
+        result.setdefault(image.product_id, []).append({"record": image, "landscape": image.width > image.height})
+    return result
+
+
+def product_screens(product_id):
+    return visible_screens().get(product_id, [])
 
 
 def home_context():
     products = catalogue(device_from(request.headers.get("User-Agent")))
+    screens = visible_screens()
     for item in products:
-        item["screens"] = product_screens(item["program_id"]) if item.get("program_id") else []
+        item["screens"] = screens.get(item.get("program_id"), [])
     products.sort(key=lambda item: (not item["featured"], item.get("program_id") or 0))
     known = {item["id"]: item for item in products}
     return {"products": products, "sectors": [{"name": n, "text": t, "product": known[key]} for n, t, key in SECTORS if key in known]}
