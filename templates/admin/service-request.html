@@ -1,0 +1,10 @@
+{% extends 'admin/base.html' %}{% block content %}
+<header class="admin-header"><h1>{{ number }}</h1><a href="{{ url_for('admin_service_requests') }}">Volver a solicitudes</a></header>
+<section class="admin-card"><h2>{{ item.requested_service }}</h2>
+<dl class="data-list">{% for label,value in [('Cliente',item.customer.full_name),('Empresa',item.customer.company),('Correo',item.customer.email),('Teléfono',item.customer.phone),('Tipo',item.service_type),('Modalidad',item.modality),('Prioridad',item.priority),('Necesidad',item.need_description),('Alcance',item.initial_scope),('Observaciones',item.observations)] if value %}<div><dt>{{ label }}</dt><dd style="white-space:pre-wrap">{{ value }}</dd></div>{% endfor %}
+<div><dt>Consentimientos</dt><dd>Privacidad: {{ 'sí' if item.accepted_privacy else 'no' }}. Contacto: {{ 'sí' if item.accepted_contact else 'no' }}. Firma electrónica: {{ 'sí' if item.accepted_e_signature else 'no' }}.</dd></div></dl>
+{% if item.documents and can('signatures.write') %}{% for doc in item.documents %}<a class="btn btn-outline-primary" href="{{ url_for('admin_documents') }}">Documento {{ doc.code }}</a>{% endfor %}{% endif %}</section>
+{% include 'admin/partials/case.html' %}
+{% if case and case.mail_status %}<section class="admin-card"><h2>Aviso por correo</h2><p>{{ {'ENVIADO':'Enviado al buzón de soporte.','PENDIENTE':'Pendiente de enviar. La solicitud está guardada.','FALLIDO':'No se pudo enviar. La solicitud está guardada.'}.get(case.mail_status, case.mail_status) }} Intentos: {{ case.mail_attempts }} de {{ mail_limit }}.</p>
+{% if case.mail_status!='ENVIADO' and case.mail_attempts < mail_limit %}<form method="post" action="{{ url_for('cases.retry_support', identifier=item.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="btn btn-outline-primary">Reintentar aviso</button></form>{% endif %}</section>{% endif %}
+{% endblock %}

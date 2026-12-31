@@ -13,3 +13,4 @@ psycopg[binary]>=3.2,<4
 cryptography>=46
 qrcode[pil]>=7.4,<9
 reportlab>=4.2,<5
+pypdf>=6,<7

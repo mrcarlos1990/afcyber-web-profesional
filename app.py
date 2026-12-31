@@ -335,6 +335,10 @@ def create_app():
     register_assistant(app, rate_limit)
     from enterprise import register_enterprise
     register_enterprise(app)
+    from knowledge_base import register_knowledge
+    register_knowledge(app)
+    from assistant_cases import register_cases
+    register_cases(app)
     from content_cache import register_content_cache
     register_content_cache(app)
 
@@ -2706,6 +2710,8 @@ def download_admin_routes(app):
                     manual.sha256 = upload["sha256"]
                 db.session.add(manual)
                 db.session.commit()
+                from knowledge_base import refresh_manual_index
+                refresh_manual_index(manual.id)
                 flash("Manual creado.", "success")
                 return redirect(url_for("admin_downloads"))
         from enterprise_downloads import admin_context
@@ -2772,6 +2778,8 @@ def download_admin_routes(app):
             manual.file_size = upload["size"]
             manual.sha256 = upload["sha256"]
         db.session.commit()
+        from knowledge_base import refresh_manual_index
+        refresh_manual_index(manual.id)
         flash("Manual actualizado.", "success")
         return redirect(url_for("admin_downloads"))
 
@@ -2791,10 +2799,8 @@ def document_admin_routes(app):
     @app.get("/admin/service-requests")
     @login_required
     def admin_service_requests():
-        return render_template(
-            "admin/service_requests.html",
-            items=ServiceRequest.query.filter_by(deleted_at=None).order_by(ServiceRequest.created_at.desc()).all(),
-        )
+        from assistant_cases import support_list
+        return render_template("admin/service_requests.html", **support_list())
 
     @app.route("/admin/document-templates", methods=["GET", "POST"])
     @login_required

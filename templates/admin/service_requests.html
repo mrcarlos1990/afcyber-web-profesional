@@ -1,21 +1,8 @@
-{% extends "admin/base.html" %}
-{% block content %}
-<div class="admin-header"><h1>Solicitudes de servicios</h1><p>Solicitudes enviadas por clientes con consentimiento registrado.</p></div>
-{% for item in items %}
-<section class="admin-card message-card">
-  <div class="message-head">
-    <strong>{{ item.customer.full_name }}</strong>
-    <span>{{ item.status }} · {{ item.created_at.strftime('%d/%m/%Y %H:%M') }}</span>
-  </div>
-  <p><strong>Servicio:</strong> {{ item.requested_service }} · <strong>Modalidad:</strong> {{ item.modality }} · <strong>Prioridad:</strong> {{ item.priority }}</p>
-  <p>{{ item.need_description }}</p>
-  <p><strong>Contacto:</strong> {{ item.customer.email }} · {{ item.customer.phone }}{% if item.customer.company %} · {{ item.customer.company }}{% endif %}</p>
-  <p><strong>Consentimientos:</strong> privacidad {{ 'sí' if item.accepted_privacy else 'no' }}, contacto {{ 'sí' if item.accepted_contact else 'no' }}, firma electrónica {{ 'sí' if item.accepted_e_signature else 'no' }}.</p>
-  {% if item.documents %}
-    <div class="message-actions">{% for doc in item.documents %}<a class="btn btn-outline-primary" href="{{ url_for('admin_documents') }}">Documento {{ doc.code }}</a>{% endfor %}</div>
-  {% endif %}
-</section>
-{% else %}
-<section class="admin-card"><p>No hay solicitudes registradas.</p></section>
-{% endfor %}
+{% extends 'admin/base.html' %}{% block content %}
+<header class="admin-header"><h1>Solicitudes de servicios y soporte</h1><p>Casos enviados por el formulario detallado y por el asistente, con su consentimiento registrado.</p></header>
+{% include 'admin/partials/case-filters.html' %}
+<section class="admin-card"><div class="admin-table-scroll"><table class="table"><thead><tr><th>Caso</th><th>Cliente</th><th>Necesidad</th><th>Estado</th><th>Responsable</th><th>Seguimiento</th></tr></thead><tbody>
+{% for item, case in rows %}<tr><td><a href="{{ url_for('cases.support_detail',identifier=item.id) }}">{{ number(item) }}</a><br><small>{{ item.created_at.strftime('%d/%m/%Y %H:%M') }} UTC</small></td><td>{{ item.customer.full_name }}</td><td>{{ item.requested_service }}{% if case and case.channel=='asistente' %} <span class="state">Asistente</span>{% endif %}</td><td><span class="state">{{ states.get(item.status, item.status) }}</span></td><td>{{ names.get(case.assignee_id, 'Sin asignar') if case else 'Sin asignar' }}</td><td>{% if case and case.next_follow_up %}{{ case.next_follow_up.strftime('%d/%m/%Y') }}{% if case.next_follow_up < today and item.status not in ['resuelta','cerrada'] %} <span class="state state-retirado">Atrasado</span>{% endif %}{% else %}Sin fecha{% endif %}</td></tr>{% else %}<tr><td colspan="6">No hay solicitudes con estos filtros.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% include 'admin/partials/case-pages.html' %}
 {% endblock %}

@@ -1,0 +1,11 @@
+<section class="admin-card"><h2>Seguimiento</h2>
+<dl class="data-list"><div><dt>Canal</dt><dd>{{ channels[case.channel] if case else channels.web }}</dd></div>{% if case_product %}<div><dt>Programa</dt><dd><a href="{{ url_for('program_detail', slug=case_product.slug) }}">{{ case_product.name }}</a></dd></div>{% endif %}{% if case and case.platform %}<div><dt>Equipo</dt><dd>{{ platforms[case.platform] }}</dd></div>{% endif %}{% if case and case.closed_at %}<div><dt>Cerrada</dt><dd>{{ case.closed_at.strftime('%d/%m/%Y') }}</dd></div>{% endif %}</dl>
+<form class="stacked-form" method="post" action="{{ url_for('cases.follow_quote', identifier=case_id) if case_kind=='cotizacion' else url_for('cases.support_detail', identifier=case_id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+  {% if case_kind=='soporte' %}<label>Estado<select class="form-control" name="status">{% for key,label in states.items() %}<option value="{{ key }}"{% if item.status==key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
+  <label>Responsable<select class="form-control" name="assignee_id"><option value="">Sin asignar</option>{% for user in advisors %}<option value="{{ user.id }}"{% if case and case.assignee_id==user.id %} selected{% endif %}>{{ user.name }}</option>{% endfor %}</select></label>
+  <label>Próximo seguimiento<input class="form-control" type="date" name="next_follow_up" value="{{ case.next_follow_up or '' if case else '' }}"></label>
+  <label>Nota interna<textarea class="form-control" name="note" rows="3" maxlength="3000"></textarea></label>
+  {% if case_kind=='cotizacion' and quote.status!='CERRADA' %}<label class="check-line"><input type="checkbox" name="close"> Cerrar esta solicitud</label>{% endif %}
+  <button class="btn btn-primary">Guardar seguimiento</button>
+</form>
+{% if notes %}<h3>Notas internas</h3>{% for note in notes %}<article class="case-note"><p>{{ note.text }}</p><small>{{ names.get(note.user_id, 'Usuario retirado') }} · {{ note.created_at.strftime('%d/%m/%Y %H:%M') }} UTC</small></article>{% endfor %}{% endif %}</section>

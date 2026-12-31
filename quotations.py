@@ -222,23 +222,20 @@ def register_quotes(app, sender, normalize_email):
     @login_required
     def admin_list():
         admin_check()
-        page = min(10000, max(1, request.args.get("page", 1, type=int)))
-        items = QuoteRequest.query.order_by(QuoteRequest.id.desc()).paginate(
-            page=page,
-            per_page=30,
-            error_out=False,
-        )
-        return render_template("admin/quotations.html", items=items)
+        from assistant_cases import quote_list
+        return render_template("admin/quotations.html", **quote_list())
 
     @blueprint.get("/admin/cotizaciones/<int:quote_id>")
     @login_required
     def admin_detail(quote_id):
         admin_check()
         quote = db.get_or_404(QuoteRequest, quote_id)
+        from assistant_cases import case_context
         return render_template(
             "admin/quotation-detail.html",
             quote=quote,
             states=sorted(STATES),
+            **case_context("cotizacion", quote.id),
         )
 
     @blueprint.post("/admin/cotizaciones/<int:quote_id>/estado")

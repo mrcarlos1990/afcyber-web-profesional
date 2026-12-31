@@ -1,0 +1,7 @@
+{% extends 'admin/base.html' %}{% block content %}
+<header class="admin-header"><h1>{{ manual.title }}, página {{ row.page }}</h1><a href="{{ url_for('knowledge.index') }}#manuales">Volver al asistente</a></header>
+<form class="admin-card stacked-form" method="post"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+<p>Corrige el texto si el PDF es una imagen o se leyó mal. Es el texto que verá el visitante en la página del manual.</p>
+<label>Texto<textarea class="form-control" name="text" rows="18" maxlength="20000">{{ text }}</textarea></label>
+<label class="check-line"><input type="checkbox" name="reviewed"> Comparé este texto con el PDF</label>
+<button class="btn btn-primary">Aprobar texto</button></form>{% endblock %}

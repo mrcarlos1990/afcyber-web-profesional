@@ -1,6 +1,6 @@
 """Memoria breve del contenido público: evita repetir viajes a la base de datos en cada visita.
 
-Solo actúa en visitas GET fuera del panel, las descargas y las firmas. Se vacía al guardar cualquier
+Solo actúa en visitas GET fuera del panel, las descargas y las firmas, y en las preguntas al asistente. Se vacía al guardar cualquier
 contenido y caduca sola, por si alguien edita la base directamente.
 """
 import os
@@ -14,6 +14,7 @@ from sqlalchemy.orm.loading import merge_frozen_result
 
 from extensions import db
 
+CHAT_PATH = "/asistente/responder"
 LIVE_PATHS = ("/admin", "/descargar", "/suite/version", "/firmar", "/verificar", "/health")
 MAX_ENTRIES = 500
 _lock = threading.Lock()
@@ -35,10 +36,11 @@ def content_models():
     from enterprise_catalog import ProductOffer, ProductProfile, ProductRelease
     from enterprise_content import ProductManual
     from enterprise_media import ProductImage
+    from knowledge_base import KnowledgeItem, ManualPage
     from models import FAQ, AboutSection, AndroidAppVersion, CEOProfile, HeroSection, Manual, Plan, PortfolioProject, Program, Service, SiteSettings, SocialLink, Testimonial
     from site_content import SiteText
     return {ProductOffer, ProductProfile, ProductRelease, ProductManual, ProductImage, FAQ, AboutSection, AndroidAppVersion, CEOProfile, HeroSection,
-            Manual, Plan, PortfolioProject, Program, Service, SiteSettings, SocialLink, Testimonial, SiteText}
+            Manual, Plan, PortfolioProject, Program, Service, SiteSettings, SocialLink, Testimonial, SiteText, KnowledgeItem, ManualPage}
 
 
 def clear():
@@ -49,7 +51,7 @@ def clear():
 
 
 def _cacheable(state, models):
-    if not has_request_context() or request.method != "GET" or request.path.startswith(LIVE_PATHS):
+    if not has_request_context() or (request.method != "GET" and request.path != CHAT_PATH) or request.path.startswith(LIVE_PATHS):
         return False
     if not state.is_select or state.is_column_load or state.session.new or state.session.dirty or state.session.deleted:
         return False
@@ -78,6 +80,7 @@ def _detached(state, frozen):
 def register_content_cache(app):
     app.config.setdefault("CONTENT_CACHE_SECONDS", default_seconds(app.config["SQLALCHEMY_DATABASE_URI"]))
     models = content_models()
+    tables = {model.__table__ for model in models}
     if getattr(register_content_cache, "ready", False):
         return
     register_content_cache.ready = True
@@ -85,7 +88,9 @@ def register_content_cache(app):
     @event.listens_for(db.session, "do_orm_execute")
     def read(state):
         if state.is_insert or state.is_update or state.is_delete:
-            state.session.info["content_changed"] = True
+            # El límite de consultas también escribe; solo un cambio de contenido vacía la memoria.
+            if getattr(state.statement, "table", None) in tables:
+                state.session.info["content_changed"] = True
             return None
         seconds = current_app.config.get("CONTENT_CACHE_SECONDS", 0)
         if not seconds or not _cacheable(state, models):

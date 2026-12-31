@@ -8,10 +8,18 @@
     <path class="assistant-avatar-cheek" d="M17 37h3M44 37h3" />
   </svg>
 </button>
-<section id="assistant-panel" class="assistant-panel" aria-label="AFCyber Asistente Virtual" hidden>
-  <header class="assistant-header"><div><strong>AFCyber Asistente Virtual</strong><small>Información pública · Reglas y búsqueda</small></div><button id="assistant-close" type="button" aria-label="Cerrar asistente">×</button></header>
-  <div class="assistant-body"><div id="assistant-messages" role="log" aria-live="polite" aria-relevant="additions"><div class="assistant-message">¡Hola!<br>Bienvenido a AFCyber Solutions.<br>Soy tu asistente virtual y puedo ayudarte a conocer nuestra empresa, nuestros productos y servicios tecnológicos.<br>También puedo orientarte para solicitar una cotización personalizada.<br>¿En qué puedo ayudarte hoy?</div></div>
-    <div class="assistant-options" aria-label="Opciones principales">{% for label,message in [('Conocer AFCyber Solutions','Conocer AFCyber Solutions'),('Nuestros productos','Nuestros productos'),('Explorar productos','Explorar productos'),('Nuestros servicios','Nuestros servicios'),('Ciberseguridad','Ciberseguridad'),('Cámaras de seguridad','Cámaras de seguridad'),('Desarrollo de software','Desarrollo de software'),('Solicitar cotización','Solicitar cotización'),('Contactar con un asesor','Contactar con un asesor')] %}<button type="button" data-assistant-query="{{ message }}">{{ label }}</button>{% endfor %}</div>
+<section id="assistant-panel" class="assistant-panel" role="dialog" aria-modal="false" aria-labelledby="assistant-title" data-privacy="{{ url_for('legal_document', document='privacy-policy') }}" hidden>
+  <header class="assistant-header">
+    <button id="assistant-back" type="button" aria-label="Volver a la respuesta anterior" title="Volver" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div><strong id="assistant-title">Asistente AFCyber</strong><small>Ventas y soporte</small></div>
+    <button id="assistant-restart" type="button" aria-label="Empezar de nuevo" title="Empezar de nuevo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500"/></svg></button>
+    <button id="assistant-minimize" type="button" aria-label="Minimizar y conservar la conversación" title="Minimizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18h12"/></svg></button>
+    <button id="assistant-close" type="button" aria-label="Cerrar asistente" title="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+  <div class="assistant-body" tabindex="0" aria-label="Conversación">
+    <div id="assistant-messages" role="log" aria-live="polite" aria-relevant="additions"><div class="assistant-message" data-welcome><p>¡Hola! Soy el asistente virtual de AFCyber. ¿Quieres elegir un programa, aprender a usarlo o resolver un problema?</p></div></div>
   </div>
-  <form id="assistant-form" class="assistant-input"><label for="assistant-question" class="assistant-label">Escribe tu pregunta</label><div><input id="assistant-question" name="message" maxlength="600" required autocomplete="off"><button type="submit">Enviar</button></div><p id="assistant-status" role="status"></p><small>No compartas contraseñas ni datos sensibles en el chat.</small></form>
+  <button id="assistant-more" class="assistant-more" type="button" hidden>Ver la respuesta nueva</button>
+  <nav class="assistant-shortcuts" aria-label="Accesos rápidos">{% for label, action in [('Elegir programa', 'elegir'), ('Ver funciones', 'funciones'), ('Descargas', 'descargas'), ('Cotizar', 'solicitar:cotizacion'), ('Soporte', 'solicitar:soporte')] %}<button type="button" data-action="{{ action }}">{{ label }}</button>{% endfor %}</nav>
+  <form id="assistant-form" class="assistant-input"><label for="assistant-question" class="assistant-label">Escribe tu pregunta</label><div><input id="assistant-question" name="message" maxlength="600" required autocomplete="off" enterkeyhint="send" placeholder="¿Cómo hago…?"><button type="submit">Enviar</button></div><p id="assistant-status" role="status"></p><small>No compartas contraseñas ni datos sensibles en el chat.</small></form>
 </section>

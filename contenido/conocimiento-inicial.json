@@ -1,0 +1,2726 @@
+{
+ "reviewed_on": "2026-12-31",
+ "items": [
+  {
+   "product": "multinegocios",
+   "module": "Primeros pasos",
+   "name": "Entrar con tu usuario",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "iniciar sesion",
+    "login",
+    "entrar al sistema",
+    "acceder"
+   ],
+   "summary": "Cada persona usa su propia cuenta. Así las ventas, la caja y la auditoría quedan a nombre de quien corresponde.",
+   "requirements": "",
+   "permissions": "Cualquier usuario",
+   "steps": [
+    "Abre MultiNegocios POS.",
+    "Escribe tu usuario y tu contraseña."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [
+    "Olvidé mi contraseña | Pide al administrador que la restablezca en Administración → Usuarios."
+   ],
+   "manual": "manual-multinegocios-pos",
+   "page": 3,
+   "section": "Empezar el día",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Primeros pasos",
+   "name": "Permisos de cada usuario",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "roles",
+    "que puede hacer el cajero",
+    "permisos",
+    "supervisor",
+    "administrador",
+    "accesos"
+   ],
+   "summary": "Cajero: Inicio, Facturación, Cobros, Clientes, Caja, Cotizaciones y Apariencia. Supervisor: lo anterior, más Inventario, Historial, Compras, Proveedores, Cuentas por cobrar, Kardex, Etiquetas, Reportes y Anular o devolver. Administrador: todo, incluidos Configuración, Respaldos, Licencia, Ganancias y usuarios. Técnico: Diagnóstico y Apariencia.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 3,
+   "section": "Qué puede hacer cada usuario",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Primeros pasos",
+   "name": "Restablecer una contraseña",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "olvide mi contraseña",
+    "cambiar clave",
+    "recuperar contraseña",
+    "clave olvidada"
+   ],
+   "summary": "El administrador puede restablecer la contraseña de otra persona.",
+   "requirements": "",
+   "permissions": "Administrador",
+   "steps": [
+    "Pide a un administrador que entre con su cuenta.",
+    "En Administración → Usuarios, el administrador restablece tu contraseña."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 9,
+   "section": "Preguntas frecuentes",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Caja",
+   "name": "Abrir la caja",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "apertura de caja",
+    "iniciar caja",
+    "empezar el dia",
+    "fondo de caja",
+    "no deja vender"
+   ],
+   "summary": "Para vender tiene que haber una caja abierta.",
+   "requirements": "",
+   "permissions": "Cajero, Supervisor o Administrador",
+   "steps": [
+    "Ve a Caja.",
+    "Escribe el efectivo con que empiezas.",
+    "Confirma."
+   ],
+   "result": "La caja queda abierta y ya puedes vender.",
+   "example": "Si empiezas el día con RD$ 2,000 en la gaveta, escribe 2000 y confirma.",
+   "troubles": [
+    "No deja vender | Abre la caja y comprueba que el producto tenga existencia."
+   ],
+   "manual": "manual-multinegocios-pos",
+   "page": 3,
+   "section": "Abrir la caja",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Ventas",
+   "name": "Hacer una venta",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "vender",
+    "facturar",
+    "registrar venta",
+    "como vendo",
+    "facturacion",
+    "hacer factura",
+    "pasar productos",
+    "agregar productos"
+   ],
+   "summary": "Agregas los productos, eliges el cliente si hace falta y pasas a cobrar.",
+   "requirements": "Una caja abierta y productos con existencia.",
+   "permissions": "Cajero, Supervisor o Administrador",
+   "steps": [
+    "En Facturación, escanea el producto, búscalo por nombre o toca su tarjeta.",
+    "Ajusta la cantidad con + y −. La papelera quita el artículo.",
+    "Elige el cliente si no es consumidor final.",
+    "Si hace falta, agrega un descuento o una nota.",
+    "Pulsa Cobrar o la tecla F12."
+   ],
+   "result": "Se abre la pantalla de Cobros con el total de la venta.",
+   "example": "",
+   "troubles": [
+    "No deja vender | Abre la caja y comprueba que el producto tenga existencia. El sistema no permite vender más de lo que hay.",
+    "El lector no escribe nada | Pulsa F1 y escanea de nuevo."
+   ],
+   "manual": "manual-multinegocios-pos",
+   "page": 4,
+   "section": "Vender",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Ventas",
+   "name": "Usar el lector de códigos",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "escanear",
+    "lector",
+    "codigo de barras",
+    "pistola",
+    "scanner",
+    "el lector no lee",
+    "el lector no escribe"
+   ],
+   "summary": "El lector agrega el producto a la venta al escanear su código.",
+   "requirements": "",
+   "permissions": "Cajero, Supervisor o Administrador",
+   "steps": [
+    "En Facturación, pulsa F1 para buscar o escanear.",
+    "Escanea el código del producto."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [
+    "El lector no escribe nada | Pulsa F1 y escanea de nuevo."
+   ],
+   "manual": "manual-multinegocios-pos",
+   "page": 5,
+   "section": "Teclas rápidas",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Ventas",
+   "name": "Aplicar un descuento o una nota",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "descuento",
+    "rebaja",
+    "nota",
+    "comentario en la venta"
+   ],
+   "summary": "Puedes agregar un descuento o una nota antes de cobrar.",
+   "requirements": "",
+   "permissions": "Cajero, Supervisor o Administrador",
+   "steps": [
+    "Prepara la venta en Facturación.",
+    "Pulsa F6 para el descuento o F7 para la nota.",
+    "Continúa con Cobrar o F12."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 5,
+   "section": "Teclas rápidas",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Ventas",
+   "name": "Guardar una cotización",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "cotizar a un cliente",
+    "cotizacion en el pos",
+    "presupuesto a un cliente"
+   ],
+   "summary": "Guarda los artículos de la venta como cotización, sin cobrarlos.",
+   "requirements": "",
+   "permissions": "Cajero, Supervisor o Administrador",
+   "steps": [
+    "Prepara los artículos en Facturación.",
+    "Pulsa F3 para guardarlos como cotización."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 5,
+   "section": "Teclas rápidas",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Ventas",
+   "name": "Poner una venta en espera",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "dejar pendiente",
+    "suspender venta",
+    "pausar venta",
+    "atender a otra persona",
+    "venta en espera"
+   ],
+   "summary": "Permite atender a otra persona sin perder la venta actual.",
+   "requirements": "",
+   "permissions": "Cajero, Supervisor o Administrador",
+   "steps": [
+    "Pulsa Poner en espera o F9.",
+    "Atiende a la otra persona.",
+    "Recupera la venta desde Ventas en espera."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 5,
+   "section": "Venta en espera",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Ventas",
+   "name": "Teclas rápidas",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "atajos",
+    "teclado",
+    "f1",
+    "f3",
+    "f6",
+    "f7",
+    "f8",
+    "f9",
+    "f12"
+   ],
+   "summary": "F1: buscar o escanear. F2: elegir cliente. F3: guardar como cotización. F6: descuento. F7: nota. F8: anular o devolver. F9: poner la venta en espera. F12: cobrar; en Cobros, confirmar.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 5,
+   "section": "Teclas rápidas",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Cobros",
+   "name": "Cobrar en efectivo",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "cobrar",
+    "cobro",
+    "devuelta",
+    "cambio",
+    "recibir dinero",
+    "monto exacto",
+    "como cobro",
+    "metodo de pago"
+   ],
+   "summary": "El cambio se calcula solo.",
+   "requirements": "",
+   "permissions": "Cajero, Supervisor o Administrador",
+   "steps": [
+    "En Cobros, elige Efectivo como método de pago.",
+    "Escribe lo recibido, toca un billete o pulsa Monto exacto.",
+    "Pulsa Confirmar cobro o F12."
+   ],
+   "result": "La venta queda guardada. El efectivo entra a la caja y se cuenta al cerrar.",
+   "example": "Una venta de RD$ 850 pagada con un billete de RD$ 1,000: toca el billete y el sistema muestra RD$ 150 de cambio.",
+   "troubles": [
+    "No salió el ticket | No cobres otra vez: la venta ya quedó guardada. Reimprime desde Historial de ventas."
+   ],
+   "manual": "manual-multinegocios-pos",
+   "page": 6,
+   "section": "Cobrar",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Cobros",
+   "name": "Cobrar con tarjeta o transferencia",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "tarjeta",
+    "transferencia",
+    "verifon",
+    "pago con tarjeta"
+   ],
+   "summary": "El sistema registra el pago, pero no se conecta con el banco ni con el verifón.",
+   "requirements": "",
+   "permissions": "Cajero, Supervisor o Administrador",
+   "steps": [
+    "Confirma en el verifón o en el banco que el pago se aprobó.",
+    "En Cobros, elige Tarjeta o Transferencia.",
+    "Pulsa Confirmar cobro o F12."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [
+    "Devolví un pago con tarjeta | Haz también el reembolso en el verifón o banco. El sistema solo lo deja anotado."
+   ],
+   "manual": "manual-multinegocios-pos",
+   "page": 6,
+   "section": "Cobrar",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Cobros",
+   "name": "Vender a crédito (fiao)",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "fiao",
+    "fiado",
+    "fiar",
+    "vender fiao",
+    "venta a credito",
+    "credito",
+    "vender a credito"
+   ],
+   "summary": "La venta queda como saldo pendiente del cliente y se cobra en Cuentas por cobrar.",
+   "requirements": "Un cliente con crédito y límite disponible, y una caja abierta.",
+   "permissions": "Cajero, Supervisor o Administrador",
+   "steps": [
+    "En Clientes, guarda los datos del cliente y su límite de crédito.",
+    "En Facturación, agrega los productos y elige ese cliente con F2.",
+    "Pulsa Cobrar o F12.",
+    "En Cobros, elige Crédito como método de pago.",
+    "Pulsa Confirmar cobro o F12."
+   ],
+   "result": "El saldo aparece en Cuentas por cobrar.",
+   "example": "Doña Ana (ejemplo ficticio) tiene un límite de RD$ 3,000 y lleva RD$ 600 fiao. Eliges a Ana con F2, cobras con Crédito y su saldo sube RD$ 600.",
+   "troubles": [
+    "No deja cobrar a crédito | Comprueba que elegiste un cliente y que tiene crédito y límite disponible."
+   ],
+   "manual": "manual-multinegocios-pos",
+   "page": 6,
+   "section": "Cobrar",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Cobros",
+   "name": "Cobrar con varios métodos",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "pago mixto",
+    "mixto",
+    "mitad efectivo mitad tarjeta",
+    "combinar pagos",
+    "dos formas de pago"
+   ],
+   "summary": "Combina métodos de pago en una misma venta.",
+   "requirements": "",
+   "permissions": "Cajero, Supervisor o Administrador",
+   "steps": [
+    "En Cobros, elige Mixto.",
+    "Reparte el total entre los métodos. La suma debe ser igual al total.",
+    "Pulsa Confirmar cobro o F12."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 6,
+   "section": "Cobrar",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Cobros",
+   "name": "Reimprimir un ticket",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "imprimir ticket",
+    "imprimir recibo",
+    "no salio el ticket",
+    "imprimir factura",
+    "imprimir",
+    "impresora",
+    "copia del ticket",
+    "reimpresion",
+    "impresion de tickets"
+   ],
+   "summary": "Si la impresora falla, la venta ya quedó guardada: no la cobres otra vez.",
+   "requirements": "",
+   "permissions": "Supervisor o Administrador",
+   "steps": [
+    "Revisa que la impresora tenga papel y esté encendida.",
+    "Abre Historial de ventas.",
+    "Reimprime el ticket desde ahí."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [
+    "No salió el ticket | Revisa papel y encendido; reimprime desde Historial de ventas."
+   ],
+   "manual": "manual-multinegocios-pos",
+   "page": 6,
+   "section": "Cobrar",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Ventas",
+   "name": "Anular o devolver una venta",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "devolucion",
+    "anular factura",
+    "cancelar venta",
+    "reembolso",
+    "devolver producto",
+    "anulacion"
+   ],
+   "summary": "La existencia, la caja y el crédito se corrigen solos.",
+   "requirements": "",
+   "permissions": "Supervisor o Administrador. Un cajero necesita la autorización de uno de ellos.",
+   "steps": [
+    "Pulsa F8 y escanea el código de barras del ticket, o escribe el número de la factura.",
+    "Revisa la venta. Escanear solo la muestra: todavía no cambia nada.",
+    "Elige anular toda la factura o devolver una parte.",
+    "Si un artículo volvió dañado, márcalo: no regresará a la existencia.",
+    "Escribe el motivo y confirma."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [
+    "El pago fue con tarjeta o transferencia | Haz además el reembolso en tu verifón o banco: el sistema solo lo deja anotado."
+   ],
+   "manual": "manual-multinegocios-pos",
+   "page": 6,
+   "section": "Anular o devolver",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Inventario",
+   "name": "Crear un producto",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "agregar producto",
+    "nuevo producto",
+    "registrar producto",
+    "registrar articulo",
+    "meter productos",
+    "crear articulo"
+   ],
+   "summary": "Registra un artículo con su precio, costo y existencia.",
+   "requirements": "",
+   "permissions": "Supervisor o Administrador",
+   "steps": [
+    "Abre Inventario y pulsa Nuevo producto.",
+    "Completa el nombre, el precio, el costo y la existencia.",
+    "Guarda."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [
+    "El artículo no trae código de barras | Usa Generar código interno.",
+    "El producto es exento de ITBIS | Escribe 0 en ITBIS propio. Déjalo vacío para usar la tasa general."
+   ],
+   "manual": "manual-multinegocios-pos",
+   "page": 7,
+   "section": "Inventario",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Inventario",
+   "name": "Vender productos por peso",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "por peso",
+    "por libra",
+    "libras",
+    "pesar"
+   ],
+   "summary": "Los productos marcados «Por peso» se pesan al venderlos.",
+   "requirements": "",
+   "permissions": "Supervisor o Administrador",
+   "steps": [
+    "Abre Inventario y pulsa Nuevo producto.",
+    "Elige Por peso en lugar de Por unidad.",
+    "Completa los datos y guarda."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 7,
+   "section": "Nuevo producto",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Inventario",
+   "name": "Configurar el ITBIS de un producto",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "itbis",
+    "impuesto",
+    "exento",
+    "tasa"
+   ],
+   "summary": "Cada producto puede tener su propia tasa.",
+   "requirements": "",
+   "permissions": "Supervisor o Administrador",
+   "steps": [
+    "Abre la ficha del producto en Inventario.",
+    "En ITBIS propio, déjalo vacío para usar la tasa general o escribe 0 si es exento.",
+    "Guarda."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 7,
+   "section": "Nuevo producto",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Inventario",
+   "name": "Avisos de existencia mínima",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "alertas",
+    "existencia minima",
+    "poco inventario",
+    "se esta acabando",
+    "stock minimo"
+   ],
+   "summary": "Al llegar a la existencia mínima, el producto aparece en Alertas.",
+   "requirements": "",
+   "permissions": "Supervisor o Administrador",
+   "steps": [
+    "Abre la ficha del producto en Inventario.",
+    "Escribe la Existencia mínima.",
+    "Guarda."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 7,
+   "section": "Nuevo producto",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Inventario",
+   "name": "Generar un código interno",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "codigo interno",
+    "sin codigo de barras",
+    "producto sin codigo"
+   ],
+   "summary": "Para artículos que no traen código de barras.",
+   "requirements": "",
+   "permissions": "Supervisor o Administrador",
+   "steps": [
+    "Abre la ficha del producto en Inventario.",
+    "Usa Generar código interno.",
+    "Guarda."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 7,
+   "section": "Nuevo producto",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Inventario",
+   "name": "Recibir mercancía (Compras)",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "compras",
+    "recibir mercancia",
+    "entrada de mercancia",
+    "comprar",
+    "registrar compra",
+    "suplidor"
+   ],
+   "summary": "Compras suma la existencia y actualiza el costo.",
+   "requirements": "",
+   "permissions": "Supervisor o Administrador",
+   "steps": [
+    "Abre Compras para registrar la mercancía recibida."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 8,
+   "section": "Inventario",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Inventario",
+   "name": "Ver entradas y salidas (Kardex)",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "kardex",
+    "movimientos",
+    "historial de inventario",
+    "entradas y salidas"
+   ],
+   "summary": "Kardex muestra cada entrada y salida del producto, con el número de factura.",
+   "requirements": "",
+   "permissions": "Supervisor o Administrador",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 8,
+   "section": "Inventario",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Inventario",
+   "name": "Imprimir etiquetas",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "etiquetas",
+    "etiquetar",
+    "imprimir etiqueta",
+    "codigo para la balanza"
+   ],
+   "summary": "La edición 1.2.0 imprime etiquetas, incluidas las de balanza con peso o importe.",
+   "requirements": "",
+   "permissions": "Supervisor o Administrador",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": null,
+   "page": null,
+   "section": "",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Inventario",
+   "name": "Conectar una balanza",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "balanza",
+    "peso",
+    "bascula",
+    "balanza compatible",
+    "usb hid",
+    "puerto com"
+   ],
+   "summary": "La edición 1.2.0 admite balanzas USB HID y de puerto COM. Confirma tu modelo con soporte antes de comprarla.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": null,
+   "page": null,
+   "section": "",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Inventario",
+   "name": "Proveedores",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "suplidores",
+    "proveedor"
+   ],
+   "summary": "La edición 1.2.0 incluye registro de proveedores.",
+   "requirements": "",
+   "permissions": "Supervisor o Administrador",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": null,
+   "page": null,
+   "section": "",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Clientes y crédito",
+   "name": "Registrar un cliente y su límite de crédito",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "crear cliente",
+    "nuevo cliente",
+    "limite de credito",
+    "agregar cliente"
+   ],
+   "summary": "En Clientes se guardan los datos y el límite de crédito.",
+   "requirements": "",
+   "permissions": "Cajero, Supervisor o Administrador",
+   "steps": [
+    "Abre Clientes.",
+    "Guarda los datos del cliente y su límite de crédito."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 8,
+   "section": "Clientes y crédito",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Clientes y crédito",
+   "name": "Consultar quién debe",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "quien me debe",
+    "saldo",
+    "deudores",
+    "cuentas por cobrar",
+    "consultar saldo",
+    "deuda",
+    "deben",
+    "balance del cliente"
+   ],
+   "summary": "Cuentas por cobrar reúne el saldo pendiente de cada cliente.",
+   "requirements": "",
+   "permissions": "Supervisor o Administrador",
+   "steps": [
+    "Abre Cuentas por cobrar.",
+    "Revisa el saldo del cliente."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [
+    "No veo Cuentas por cobrar | Ese módulo es para Supervisor o Administrador. Un cajero no lo tiene."
+   ],
+   "manual": "manual-multinegocios-pos",
+   "page": 8,
+   "section": "Clientes y crédito",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Clientes y crédito",
+   "name": "Registrar un abono",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "abono",
+    "abonar",
+    "pago de deuda",
+    "cobrar fiao",
+    "pagar cuenta"
+   ],
+   "summary": "Un abono en efectivo entra a la caja abierta.",
+   "requirements": "Una caja abierta si el abono es en efectivo.",
+   "permissions": "Supervisor o Administrador",
+   "steps": [
+    "Abre Cuentas por cobrar.",
+    "Busca el saldo del cliente y registra ahí el abono."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 8,
+   "section": "Clientes y crédito",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Caja",
+   "name": "Cerrar la caja",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "cuadrar la caja",
+    "cuadre",
+    "cierre de caja",
+    "cuadrar",
+    "contar caja",
+    "cerrar turno",
+    "arqueo"
+   ],
+   "summary": "Compara el efectivo contado con lo que registró el sistema.",
+   "requirements": "",
+   "permissions": "Cajero, Supervisor o Administrador",
+   "steps": [
+    "En Caja, pulsa Contar y cerrar caja.",
+    "Cuenta el efectivo de la gaveta y escribe el total.",
+    "Revisa la diferencia. Si sobra o falta dinero, explica la razón en Observaciones.",
+    "Pulsa Cerrar caja."
+   ],
+   "result": "",
+   "example": "El sistema espera RD$ 12,400 y cuentas RD$ 12,350. Escribe 12350 y explica la diferencia de RD$ 50 en Observaciones.",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 8,
+   "section": "Cerrar la caja",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Reportes",
+   "name": "Consultar reportes de ventas",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "reportes",
+    "estadisticas",
+    "informe",
+    "ventas del dia",
+    "excel",
+    "exportar",
+    "historial de ventas",
+    "cuanto vendi"
+   ],
+   "summary": "Reportes, Estadísticas e Historial de ventas se filtran por fecha.",
+   "requirements": "",
+   "permissions": "Supervisor o Administrador",
+   "steps": [
+    "Abre Reportes, Estadísticas o Historial de ventas.",
+    "Filtra por fecha.",
+    "Descarga el resultado en Excel (CSV) o imprímelo."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 8,
+   "section": "Reportes",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Reportes",
+   "name": "Ver las ganancias",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "ganancia",
+    "utilidad",
+    "cuanto gane",
+    "beneficio"
+   ],
+   "summary": "Ganancias compara las ventas sin ITBIS con el costo.",
+   "requirements": "",
+   "permissions": "Administrador",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 8,
+   "section": "Reportes",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Respaldos y licencia",
+   "name": "Guardar una copia de seguridad",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "respaldo",
+    "backup",
+    "copia de seguridad",
+    "copias",
+    "perder datos",
+    "memoria usb"
+   ],
+   "summary": "El sistema crea un respaldo automático cada día y conserva los 30 más recientes en el mismo equipo. No incluyen la licencia.",
+   "requirements": "",
+   "permissions": "Administrador",
+   "steps": [
+    "Deja que el sistema cree el respaldo automático de cada día.",
+    "Cada semana, copia un respaldo a una memoria USB o a otro disco."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 9,
+   "section": "Respaldos",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Respaldos y licencia",
+   "name": "Cambiar de computadora",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "otra computadora",
+    "equipo nuevo",
+    "mover licencia",
+    "cambiar pc"
+   ],
+   "summary": "Los respaldos no incluyen la licencia: el equipo nuevo necesita la suya.",
+   "requirements": "",
+   "permissions": "Administrador",
+   "steps": [
+    "Copia un respaldo fuera del equipo actual.",
+    "Pide una licencia para el equipo nuevo."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 9,
+   "section": "Respaldos",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Respaldos y licencia",
+   "name": "Renovar la licencia",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "licencia vence",
+    "licencia por vencer",
+    "vencimiento",
+    "renovar",
+    "codigo de equipo",
+    "activar"
+   ],
+   "summary": "Para renovarla, soporte necesita el código de equipo.",
+   "requirements": "",
+   "permissions": "Administrador",
+   "steps": [
+    "Abre Licencia.",
+    "Envía a soporte el código de equipo que aparece ahí. No lo escribas en este chat."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-multinegocios-pos",
+   "page": 9,
+   "section": "Preguntas frecuentes",
+   "status": "verificada"
+  },
+  {
+   "product": "multinegocios",
+   "module": "Ventas",
+   "name": "Factura electrónica",
+   "platform": "windows",
+   "version": "1.2.0",
+   "synonyms": [
+    "factura electronica",
+    "ecf",
+    "e cf",
+    "ncf",
+    "comprobante fiscal",
+    "valor fiscal",
+    "dgii"
+   ],
+   "summary": "No tiene valor fiscal en la versión 1.2.0: el módulo de factura electrónica es solo para pruebas.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": null,
+   "page": null,
+   "section": "",
+   "status": "verificada"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "Instalar y entrar",
+   "name": "Instalar y activar el programa",
+   "platform": "windows",
+   "version": "2.1.0",
+   "synonyms": [
+    "instalar",
+    "instalacion",
+    "activar licencia",
+    "demo",
+    "demostracion",
+    "modo de demostracion",
+    "probar"
+   ],
+   "summary": "Puedes conocerlo en modo de demostración antes de activar la licencia.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [
+    "Ejecuta CMMS_Empresarial_Setup_2.1.0.exe y abre AFCyber CMMS.",
+    "Activa la licencia, o elige «Continuar en demostración»."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [
+    "El archivo descargado tiene otro nombre | La web lo entrega como AFCyber-CMMS-Empresarial-2.1.0-Windows-x64.exe."
+   ],
+   "manual": "guia-rapida-cmms",
+   "page": 1,
+   "section": "Instalar y entrar",
+   "status": "verificada"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "Instalar y entrar",
+   "name": "Entrar por primera vez",
+   "platform": "windows",
+   "version": "2.1.0",
+   "synonyms": [
+    "primera entrada",
+    "usuario admin",
+    "clave temporal",
+    "iniciar sesion",
+    "contraseña inicial",
+    "credencial inicial"
+   ],
+   "summary": "El programa crea una clave temporal en el equipo y te pide cambiarla.",
+   "requirements": "",
+   "permissions": "Administrador",
+   "steps": [
+    "Entra como admin.",
+    "Busca la clave temporal en %LOCALAPPDATA%\\AFCyber\\CMMS Empresarial\\CREDENCIAL_INICIAL_web.txt.",
+    "Cambia la clave cuando el programa lo pida."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "guia-rapida-cmms",
+   "page": 1,
+   "section": "Instalar y entrar",
+   "status": "verificada"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "Instalar y entrar",
+   "name": "Configurar los datos de la empresa",
+   "platform": "windows",
+   "version": "2.1.0",
+   "synonyms": [
+    "logo",
+    "datos de la empresa",
+    "configuracion",
+    "nombre de la empresa"
+   ],
+   "summary": "Los datos y el logo de tu empresa se guardan en Configuración.",
+   "requirements": "",
+   "permissions": "Administrador",
+   "steps": [
+    "Abre Configuración.",
+    "Escribe los datos de tu empresa.",
+    "Sube el logo."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "guia-rapida-cmms",
+   "page": 1,
+   "section": "Instalar y entrar",
+   "status": "verificada"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "Órdenes de trabajo",
+   "name": "Crear una orden de trabajo",
+   "platform": "windows",
+   "version": "2.1.0",
+   "synonyms": [
+    "crear orden",
+    "nueva orden",
+    "reportar averia",
+    "averia",
+    "fallo",
+    "equipo dañado",
+    "orden"
+   ],
+   "summary": "La orden nace al reportar la avería de un equipo registrado.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [
+    "Registra el equipo en Activos, si todavía no está.",
+    "Pulsa Reportar avería.",
+    "Asigna la orden a un técnico."
+   ],
+   "result": "El técnico asignado ve la orden.",
+   "example": "Se daña el aire de la oficina (ejemplo ficticio): lo registras en Activos, pulsas Reportar avería y asignas la orden al técnico de refrigeración.",
+   "troubles": [],
+   "manual": "guia-rapida-cmms",
+   "page": 1,
+   "section": "Atender una avería",
+   "status": "verificada"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "Órdenes de trabajo",
+   "name": "Asignar un técnico",
+   "platform": "windows",
+   "version": "2.1.0",
+   "synonyms": [
+    "asignar tecnico",
+    "asignar orden",
+    "cambiar tecnico",
+    "a quien le toca"
+   ],
+   "summary": "Cada técnico ve solo las órdenes que le asignaron o que creó.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [
+    "Crea la orden con Reportar avería.",
+    "Asigna la orden a un técnico."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "guia-rapida-cmms",
+   "page": 1,
+   "section": "Atender una avería",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "Órdenes de trabajo",
+   "name": "Hacer el trabajo del técnico",
+   "platform": "windows",
+   "version": "2.1.0",
+   "synonyms": [
+    "iniciar trabajo",
+    "registrar tiempo",
+    "tareas",
+    "repuestos usados",
+    "trabajo del tecnico",
+    "horas"
+   ],
+   "summary": "El técnico deja constancia de tareas, tiempo, repuestos y fotos.",
+   "requirements": "",
+   "permissions": "Técnico asignado",
+   "steps": [
+    "El técnico inicia el trabajo.",
+    "Marca las tareas y registra tiempo, repuestos y fotos.",
+    "Escribe la solución."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "guia-rapida-cmms",
+   "page": 1,
+   "section": "Atender una avería",
+   "status": "verificada"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "Órdenes de trabajo",
+   "name": "Agregar una foto a la orden",
+   "platform": "windows",
+   "version": "2.1.0",
+   "synonyms": [
+    "foto",
+    "poner foto",
+    "fotos",
+    "evidencia",
+    "imagen",
+    "subir foto",
+    "tomar foto"
+   ],
+   "summary": "Las fotos son parte del trabajo que registra el técnico y necesitan conexión.",
+   "requirements": "Las fotos necesitan conexión con el equipo principal.",
+   "permissions": "Técnico asignado",
+   "steps": [
+    "El técnico inicia el trabajo de la orden.",
+    "Registra la foto en esa orden, junto con las tareas, el tiempo y los repuestos."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [
+    "La foto no sube desde el teléfono | Las fotos necesitan conexión. Conecta el teléfono a la misma Wi‑Fi del equipo principal y repite."
+   ],
+   "manual": "guia-rapida-cmms",
+   "page": 1,
+   "section": "Atender una avería",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "Órdenes de trabajo",
+   "name": "Cerrar una orden",
+   "platform": "windows",
+   "version": "2.1.0",
+   "synonyms": [
+    "cerrar orden",
+    "terminar orden",
+    "finalizar",
+    "revision"
+   ],
+   "summary": "Al cerrar, el costo y el historial quedan en la ficha del equipo.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [
+    "Escribe la solución.",
+    "En Firmas, toma la firma del técnico y la del cliente.",
+    "Envía la orden a revisión.",
+    "Cierra la orden."
+   ],
+   "result": "El costo y el historial quedan en la ficha del equipo.",
+   "example": "",
+   "troubles": [],
+   "manual": "guia-rapida-cmms",
+   "page": 1,
+   "section": "Atender una avería",
+   "status": "verificada"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "Firmas",
+   "name": "Firma del cliente en pantalla",
+   "platform": "windows",
+   "version": "2.1.0",
+   "synonyms": [
+    "firmar",
+    "firma",
+    "firma del cliente",
+    "firme el cliente",
+    "recoger firma",
+    "tomar firma",
+    "firmar en pantalla",
+    "en pantalla"
+   ],
+   "summary": "El cliente firma en la misma orden, después de escribir la solución.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [
+    "Abre la orden y escribe la solución.",
+    "Entra en Firmas.",
+    "Toma la firma del cliente.",
+    "Envía a revisión y cierra."
+   ],
+   "result": "La orden queda firmada.",
+   "example": "",
+   "troubles": [
+    "La orden cambió después de firmarse | El programa lo avisa. Revisa con el cliente si hay que volver a firmar."
+   ],
+   "manual": "guia-rapida-cmms",
+   "page": 1,
+   "section": "Atender una avería",
+   "status": "verificada"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "Firmas",
+   "name": "Firma del técnico",
+   "platform": "windows",
+   "version": "2.1.0",
+   "synonyms": [
+    "firma del tecnico",
+    "firma tecnico",
+    "firme el tecnico"
+   ],
+   "summary": "Se toma en la misma sección que la del cliente.",
+   "requirements": "",
+   "permissions": "Técnico asignado",
+   "steps": [
+    "Abre la orden y escribe la solución.",
+    "Entra en Firmas.",
+    "Toma la firma del técnico.",
+    "Toma la del cliente si falta; después envía a revisión y cierra."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "guia-rapida-cmms",
+   "page": 1,
+   "section": "Atender una avería",
+   "status": "verificada"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "Firmas",
+   "name": "Firma en papel e impresión sin costos",
+   "platform": "windows",
+   "version": "2.1.0",
+   "synonyms": [
+    "imprimir",
+    "imprimir sin costos",
+    "sin costos",
+    "firma en papel",
+    "copia para el cliente",
+    "imprimir orden",
+    "pdf",
+    "firmar en papel",
+    "papel",
+    "firma",
+    "firmar",
+    "firma del cliente",
+    "recoger firma",
+    "tomar firma"
+   ],
+   "summary": "La copia para el cliente no lleva costos y trae el espacio para la firma.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [
+    "Abre la orden.",
+    "Imprime la copia para el cliente.",
+    "Pide al cliente que firme en el espacio de la hoja."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [
+    "La hoja muestra costos | Comprueba que imprimiste la copia para el cliente: esa no lleva costos."
+   ],
+   "manual": "guia-rapida-cmms",
+   "page": 1,
+   "section": "Firma del cliente",
+   "status": "verificada"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "Equipos",
+   "name": "Registrar un equipo",
+   "platform": "windows",
+   "version": "2.1.0",
+   "synonyms": [
+    "activos",
+    "registrar activo",
+    "nuevo equipo",
+    "agregar equipo",
+    "maquina",
+    "inventario de equipos"
+   ],
+   "summary": "Los equipos se registran en Activos.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [
+    "Abre Activos y registra el equipo."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "guia-rapida-cmms",
+   "page": 1,
+   "section": "Atender una avería",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "Equipos",
+   "name": "Ver el historial y el costo de un equipo",
+   "platform": "windows",
+   "version": "2.1.0",
+   "synonyms": [
+    "historial",
+    "costo del equipo",
+    "cuanto he gastado",
+    "historial del equipo"
+   ],
+   "summary": "El costo y el historial quedan en la ficha del equipo al cerrar cada orden.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "guia-rapida-cmms",
+   "page": 1,
+   "section": "Atender una avería",
+   "status": "verificada"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "Equipos",
+   "name": "Mantenimiento preventivo y calendario",
+   "platform": "windows",
+   "version": "2.1.0",
+   "synonyms": [
+    "preventivo",
+    "mantenimiento preventivo",
+    "calendario",
+    "programar mantenimiento",
+    "plan de mantenimiento"
+   ],
+   "summary": "La edición 2.1.0 incluye mantenimiento preventivo y calendario.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": null,
+   "page": null,
+   "section": "",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "Repuestos",
+   "name": "Inventario de repuestos y proveedores",
+   "platform": "windows",
+   "version": "2.1.0",
+   "synonyms": [
+    "repuestos",
+    "piezas",
+    "almacen",
+    "proveedores",
+    "inventario"
+   ],
+   "summary": "La edición 2.1.0 incluye inventario de repuestos y proveedores.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": null,
+   "page": null,
+   "section": "",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "App del técnico",
+   "name": "Vincular el teléfono de un técnico",
+   "platform": "android",
+   "version": "2.1.0",
+   "synonyms": [
+    "vincular telefono",
+    "app del tecnico",
+    "aplicacion del tecnico",
+    "qr",
+    "conectar telefono",
+    "celular",
+    "usar en el telefono"
+   ],
+   "summary": "La app funciona en Android 8 o posterior y AFCyber la entrega por separado a cada cliente.",
+   "requirements": "Android 8 o posterior y la misma red Wi‑Fi.",
+   "permissions": "",
+   "steps": [
+    "En el equipo principal, activa Configuración › App del técnico y guarda. Si Windows pregunta, permite el acceso solo en redes privadas.",
+    "Conecta el teléfono a la misma Wi‑Fi y escanea el QR. También puedes escribir la dirección y el código que muestra la pantalla.",
+    "Entra con la cuenta del técnico."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [
+    "«Conexión bloqueada» | El equipo que respondió no es el vinculado. No introduzcas datos y avisa a tu administrador."
+   ],
+   "manual": "guia-rapida-cmms",
+   "page": 1,
+   "section": "Vincular un teléfono",
+   "status": "verificada"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "App del técnico",
+   "name": "Resolver «Conexión bloqueada»",
+   "platform": "android",
+   "version": "2.1.0",
+   "synonyms": [
+    "conexion bloqueada",
+    "no conecta",
+    "error de conexion",
+    "certificado"
+   ],
+   "summary": "Significa que el equipo que respondió no es el vinculado.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [
+    "No introduzcas datos.",
+    "Avisa a tu administrador."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "guia-rapida-cmms",
+   "page": 2,
+   "section": "Conexión",
+   "status": "verificada"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "App del técnico",
+   "name": "Trabajar sin conexión",
+   "platform": "android",
+   "version": "2.1.0",
+   "synonyms": [
+    "sin internet",
+    "sin red",
+    "offline",
+    "pendiente de enviar",
+    "sin señal"
+   ],
+   "summary": "Los cambios quedan «Pendiente de enviar» y se guardan al volver la conexión. Las fotos sí necesitan conexión.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "guia-rapida-cmms",
+   "page": 2,
+   "section": "Conexión",
+   "status": "verificada"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "App del técnico",
+   "name": "Actuar si se pierde un teléfono",
+   "platform": "windows",
+   "version": "2.1.0",
+   "synonyms": [
+    "perdi el telefono",
+    "telefono robado",
+    "telefono perdido",
+    "robo"
+   ],
+   "summary": "Corta el acceso del teléfono perdido.",
+   "requirements": "",
+   "permissions": "Administrador",
+   "steps": [
+    "Cambia la contraseña de esa cuenta.",
+    "Pulsa Crear certificado nuevo.",
+    "Vincula otra vez los demás teléfonos."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "guia-rapida-cmms",
+   "page": 2,
+   "section": "Conexión",
+   "status": "verificada"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "App del técnico",
+   "name": "Preparar la red del equipo principal",
+   "platform": "windows",
+   "version": "2.1.0",
+   "synonyms": [
+    "router",
+    "puerto",
+    "puerto 5443",
+    "ip fija",
+    "direccion del equipo",
+    "red"
+   ],
+   "summary": "El equipo principal debe estar encendido con el programa abierto.",
+   "requirements": "",
+   "permissions": "Administrador",
+   "steps": [
+    "Pide que el router reserve siempre la misma dirección para el equipo principal.",
+    "Usa el puerto 5443 solo dentro de tu red: no lo abras a Internet."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "guia-rapida-cmms",
+   "page": 2,
+   "section": "Conexión",
+   "status": "verificada"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "App del técnico",
+   "name": "Desinstalar la app o cambiar de dirección",
+   "platform": "android",
+   "version": "2.1.0",
+   "synonyms": [
+    "desinstalar app",
+    "cambiar direccion",
+    "quitar la app"
+   ],
+   "summary": "Espera a que no quede nada pendiente de enviar para no perder cambios.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [
+    "Comprueba que no quede nada «Pendiente de enviar».",
+    "Cambia la dirección o desinstala la app."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "guia-rapida-cmms",
+   "page": 2,
+   "section": "Conexión",
+   "status": "verificada"
+  },
+  {
+   "product": "cmms-empresarial",
+   "module": "Respaldos",
+   "name": "Crear un respaldo",
+   "platform": "windows",
+   "version": "2.1.0",
+   "synonyms": [
+    "respaldo",
+    "backup",
+    "copia de seguridad",
+    "copia"
+   ],
+   "summary": "Actualizar o desinstalar no borra tus datos, pero una copia fuera del equipo te protege de una avería.",
+   "requirements": "",
+   "permissions": "Administrador",
+   "steps": [
+    "Abre Administración › Respaldos.",
+    "Crea el respaldo.",
+    "Cópialo a otro disco."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "guia-rapida-cmms",
+   "page": 2,
+   "section": "Cuidar los datos",
+   "status": "verificada"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Instalar y activar",
+   "name": "Instalar la aplicación",
+   "platform": "android",
+   "version": "1.0.1",
+   "synonyms": [
+    "instalar",
+    "instalacion",
+    "apk",
+    "poner en el telefono",
+    "apps desconocidas"
+   ],
+   "summary": "Se instala desde el archivo APK oficial.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [
+    "Copia la APK al teléfono o tableta (cable USB, tarjeta o descarga directa desde AFCyber).",
+    "Ábrela con Archivos de Android.",
+    "Si Android lo pide, permite Instalar apps desconocidas solo para la aplicación con la que abriste la APK.",
+    "Pulsa Instalar y luego Abrir.",
+    "Continúa con la activación."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "instalacion-facturacion-inventario",
+   "page": 1,
+   "section": "2. Instalación nueva",
+   "status": "verificada"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Instalar y activar",
+   "name": "Actualizar sin perder datos",
+   "platform": "android",
+   "version": "1.0.1",
+   "synonyms": [
+    "actualizar",
+    "nueva version",
+    "update",
+    "actualizacion"
+   ],
+   "summary": "La APK 1.0.1 se instala encima de la 1.0.0 comercial y conserva usuarios, datos, configuración y licencia.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [
+    "Crea un respaldo en Más › Respaldos › Crear respaldo.",
+    "Instala la APK 1.0.1 encima, sin desinstalar."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [
+    "Android no permite actualizar | Puede ser una versión de pruebas con otra firma. Sigue los pasos de «Pasar de la versión de pruebas a la comercial»."
+   ],
+   "manual": "instalacion-facturacion-inventario",
+   "page": 1,
+   "section": "3. Actualizar una instalación existente",
+   "status": "verificada"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Instalar y activar",
+   "name": "Pasar de la versión de pruebas a la comercial",
+   "platform": "android",
+   "version": "1.0.1",
+   "synonyms": [
+    "version de pruebas",
+    "evaluacion",
+    "no se puede actualizar",
+    "firma distinta"
+   ],
+   "summary": "Android no permite actualizarla directamente porque la firma es distinta.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [
+    "En la versión instalada, abre Más › Respaldos › Crear respaldo y copia el archivo fuera del equipo.",
+    "Desinstala la versión de pruebas.",
+    "Instala la versión comercial.",
+    "Abre Más › Respaldos › Restaurar y elige el archivo del primer paso.",
+    "Verifica productos, facturas y existencias."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "instalacion-facturacion-inventario",
+   "page": 1,
+   "section": "3. Actualizar una instalación existente",
+   "status": "verificada"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Instalar y activar",
+   "name": "Activar la licencia",
+   "platform": "android",
+   "version": "1.0.1",
+   "synonyms": [
+    "activacion",
+    "licencia",
+    "qr de licencia",
+    "activar"
+   ],
+   "summary": "La cámara lee el QR de la licencia. La activación no necesita Internet.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "instalacion-facturacion-inventario",
+   "page": 2,
+   "section": "4. Permisos que solicita",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Instalar y activar",
+   "name": "Permisos que pide la aplicación",
+   "platform": "android",
+   "version": "1.0.1",
+   "synonyms": [
+    "permisos de android",
+    "camara",
+    "bluetooth",
+    "ubicacion",
+    "por que pide ubicacion"
+   ],
+   "summary": "Cámara: escanear códigos y el QR de la licencia. Dispositivos cercanos (Bluetooth): impresoras térmicas; en Android 11 o anterior aparece como ubicación. Red local: impresoras LAN o Wi‑Fi. Biometría: acceso opcional con huella o rostro.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "instalacion-facturacion-inventario",
+   "page": 2,
+   "section": "4. Permisos que solicita",
+   "status": "verificada"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Instalar y activar",
+   "name": "Usar la aplicación sin Internet",
+   "platform": "android",
+   "version": "1.0.1",
+   "synonyms": [
+    "sin internet",
+    "offline",
+    "sin conexion",
+    "necesita internet",
+    "datos en la nube"
+   ],
+   "summary": "Funciona sin Internet y no envía datos a servidores externos.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "instalacion-facturacion-inventario",
+   "page": 2,
+   "section": "4. Permisos que solicita",
+   "status": "verificada"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Instalar y activar",
+   "name": "Desinstalar la aplicación",
+   "platform": "android",
+   "version": "1.0.1",
+   "synonyms": [
+    "desinstalar",
+    "borrar la app",
+    "quitar"
+   ],
+   "summary": "Al desinstalar, Android borra los datos locales de la aplicación.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [
+    "Crea un respaldo en Más › Respaldos › Crear respaldo y guárdalo fuera del equipo.",
+    "Desinstala la aplicación."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "instalacion-facturacion-inventario",
+   "page": 2,
+   "section": "6. Desinstalación",
+   "status": "verificada"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Primeros pasos",
+   "name": "Preparar el negocio",
+   "platform": "android",
+   "version": "1.0.0",
+   "synonyms": [
+    "configurar",
+    "configuracion inicial",
+    "primeros pasos",
+    "empezar a usar",
+    "datos del negocio",
+    "comprobantes"
+   ],
+   "summary": "Deja lista la aplicación antes de la primera venta.",
+   "requirements": "",
+   "permissions": "Administrador",
+   "steps": [
+    "Instala y activa la licencia.",
+    "Inicia sesión con el administrador y cambia la contraseña inicial.",
+    "En Más › Configuración, completa los datos del negocio, impuestos, comprobantes, impresora, caja y seguridad.",
+    "Crea los usuarios: cajeros, supervisores y almacén.",
+    "Registra productos, unidades de medida y existencias iniciales.",
+    "Abre la caja con el monto inicial y empieza a vender."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-facturacion-inventario",
+   "page": 1,
+   "section": "Primeros pasos",
+   "status": "verificada"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Ventas",
+   "name": "Hacer una venta",
+   "platform": "android",
+   "version": "1.0.0",
+   "synonyms": [
+    "vender",
+    "facturar",
+    "cobrar",
+    "registrar venta",
+    "como vendo",
+    "compartir comprobante",
+    "imprimir comprobante",
+    "compartir recibo",
+    "recibo por whatsapp",
+    "imprimir recibo"
+   ],
+   "summary": "Admite efectivo, tarjeta, transferencia, crédito o pago mixto.",
+   "requirements": "Una caja abierta.",
+   "permissions": "",
+   "steps": [
+    "Busca o escanea el producto.",
+    "Cobra y elige el método: efectivo, tarjeta, transferencia, crédito o mixto.",
+    "Imprime o comparte el comprobante."
+   ],
+   "result": "",
+   "example": "Vendes dos refrescos (ejemplo ficticio): escaneas el código, cobras en efectivo y compartes el comprobante con el cliente.",
+   "troubles": [],
+   "manual": "manual-facturacion-inventario",
+   "page": 1,
+   "section": "Operación diaria",
+   "status": "verificada"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Ventas",
+   "name": "Vender a crédito (fiao)",
+   "platform": "android",
+   "version": "1.0.0",
+   "synonyms": [
+    "fiao",
+    "fiado",
+    "fiar",
+    "credito",
+    "vender fiao",
+    "venta a credito"
+   ],
+   "summary": "El crédito es uno de los métodos de cobro de la venta.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [
+    "Busca o escanea el producto.",
+    "Al cobrar, elige crédito."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-facturacion-inventario",
+   "page": 1,
+   "section": "Operación diaria",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Ventas",
+   "name": "Anular o devolver",
+   "platform": "android",
+   "version": "1.0.0",
+   "synonyms": [
+    "devolucion",
+    "anular",
+    "cancelar venta",
+    "anulaciones",
+    "reembolso"
+   ],
+   "summary": "Las devoluciones y anulaciones piden motivo y autorización, y dejan comprobante.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-facturacion-inventario",
+   "page": 1,
+   "section": "Operación diaria",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Ventas",
+   "name": "Cotizaciones",
+   "platform": "android",
+   "version": "1.0.0",
+   "synonyms": [
+    "cotizar",
+    "cotizacion",
+    "presupuesto"
+   ],
+   "summary": "La edición incluye cotizaciones con comprobante en PDF.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-facturacion-inventario",
+   "page": 2,
+   "section": "Manuales incluidos",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Ventas",
+   "name": "Comprobantes ante la DGII",
+   "platform": "android",
+   "version": "1.0.0",
+   "synonyms": [
+    "dgii",
+    "comprobante fiscal",
+    "ncf",
+    "factura electronica",
+    "valor fiscal"
+   ],
+   "summary": "No está certificada por la DGII. Sus comprobantes no sustituyen los procedimientos fiscales.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": null,
+   "page": null,
+   "section": "",
+   "status": "verificada"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Caja",
+   "name": "Abrir y cerrar la caja",
+   "platform": "android",
+   "version": "1.0.0",
+   "synonyms": [
+    "cuadrar la caja",
+    "cuadre",
+    "apertura",
+    "cierre",
+    "arqueo",
+    "ingresos",
+    "gastos",
+    "retiros",
+    "abrir caja",
+    "cerrar caja"
+   ],
+   "summary": "La apertura exige un monto inicial. La caja registra ingresos, gastos, retiros y arqueos, y se cierra con el conteo real.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [
+    "Abre la caja con el monto inicial.",
+    "Al terminar, ciérrala con el conteo real del efectivo."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-facturacion-inventario",
+   "page": 1,
+   "section": "Operación diaria",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Inventario",
+   "name": "Productos, precios y presentaciones",
+   "platform": "android",
+   "version": "1.0.0",
+   "synonyms": [
+    "crear producto",
+    "nuevo producto",
+    "precio",
+    "presentaciones",
+    "agregar producto",
+    "registrar producto"
+   ],
+   "summary": "Registras los productos con su código, precio y existencia inicial.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-facturacion-inventario",
+   "page": 2,
+   "section": "Manuales incluidos",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Inventario",
+   "name": "Lotes y vencimientos",
+   "platform": "android",
+   "version": "1.0.0",
+   "synonyms": [
+    "lotes",
+    "vencimiento",
+    "caducidad",
+    "fecha de expiracion"
+   ],
+   "summary": "La edición controla lotes y vencimientos.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-facturacion-inventario",
+   "page": 1,
+   "section": "Manuales incluidos",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Inventario",
+   "name": "Conteo físico",
+   "platform": "android",
+   "version": "1.0.0",
+   "synonyms": [
+    "conteo",
+    "inventario fisico",
+    "contar inventario"
+   ],
+   "summary": "La edición incluye conteo físico de inventario.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-facturacion-inventario",
+   "page": 2,
+   "section": "Manuales incluidos",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Inventario",
+   "name": "Unidades de medida y fracciones",
+   "platform": "android",
+   "version": "1.0.0",
+   "synonyms": [
+    "unidades",
+    "fracciones",
+    "libras",
+    "cajas"
+   ],
+   "summary": "La edición trabaja con unidades de medida y fracciones.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-facturacion-inventario",
+   "page": 2,
+   "section": "Manuales incluidos",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Compras y cuentas",
+   "name": "Compras y proveedores",
+   "platform": "android",
+   "version": "1.0.0",
+   "synonyms": [
+    "compras",
+    "proveedores",
+    "suplidores",
+    "comprar"
+   ],
+   "summary": "La edición incluye compras y proveedores.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-facturacion-inventario",
+   "page": 1,
+   "section": "Manuales incluidos",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Compras y cuentas",
+   "name": "Cuentas por cobrar y abonos",
+   "platform": "android",
+   "version": "1.0.0",
+   "synonyms": [
+    "quien me debe",
+    "cuentas por cobrar",
+    "abono",
+    "saldo",
+    "deudores",
+    "cobrar deuda"
+   ],
+   "summary": "La edición incluye cuentas por cobrar.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-facturacion-inventario",
+   "page": 1,
+   "section": "Manuales incluidos",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Compras y cuentas",
+   "name": "Cuentas por pagar",
+   "platform": "android",
+   "version": "1.0.0",
+   "synonyms": [
+    "cuentas por pagar",
+    "deuda con suplidor",
+    "lo que debo"
+   ],
+   "summary": "La edición incluye cuentas por pagar.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-facturacion-inventario",
+   "page": 1,
+   "section": "Manuales incluidos",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Compras y cuentas",
+   "name": "Clientes",
+   "platform": "android",
+   "version": "1.0.0",
+   "synonyms": [
+    "cliente",
+    "nuevo cliente",
+    "registrar cliente"
+   ],
+   "summary": "La edición guarda los datos de tus clientes.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-facturacion-inventario",
+   "page": 2,
+   "section": "Manuales incluidos",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Impresión y reportes",
+   "name": "Conectar una impresora",
+   "platform": "android",
+   "version": "1.0.0",
+   "synonyms": [
+    "impresora",
+    "bluetooth",
+    "impresora termica",
+    "imprimir",
+    "wifi",
+    "usb",
+    "lan"
+   ],
+   "summary": "Admite impresoras térmicas ESC/POS por Bluetooth, red (puerto 9100) o USB.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [
+    "Abre Más › Configuración y entra en impresora."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-facturacion-inventario",
+   "page": 1,
+   "section": "Primeros pasos",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Impresión y reportes",
+   "name": "Reportes",
+   "platform": "android",
+   "version": "1.0.0",
+   "synonyms": [
+    "reportes",
+    "ventas del dia",
+    "informe",
+    "cuanto vendi"
+   ],
+   "summary": "La edición incluye reportes.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-facturacion-inventario",
+   "page": 2,
+   "section": "Manuales incluidos",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Impresión y reportes",
+   "name": "Importar y exportar datos",
+   "platform": "android",
+   "version": "1.0.0",
+   "synonyms": [
+    "importar",
+    "exportar",
+    "excel",
+    "pasar productos"
+   ],
+   "summary": "La edición incluye importación y exportación.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-facturacion-inventario",
+   "page": 2,
+   "section": "Manuales incluidos",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Usuarios y seguridad",
+   "name": "Usuarios, permisos y autorizaciones",
+   "platform": "android",
+   "version": "1.0.0",
+   "synonyms": [
+    "usuarios",
+    "permisos",
+    "roles",
+    "cajeros"
+   ],
+   "summary": "Puedes crear cajeros, supervisores y personal de almacén.",
+   "requirements": "",
+   "permissions": "Administrador",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "manual-facturacion-inventario",
+   "page": 2,
+   "section": "Manuales incluidos",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Usuarios y seguridad",
+   "name": "Entrar con huella o rostro",
+   "platform": "android",
+   "version": "1.0.1",
+   "synonyms": [
+    "huella",
+    "rostro",
+    "biometria",
+    "cara"
+   ],
+   "summary": "Es opcional y usa el sensor seguro de Android, no la cámara.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "instalacion-facturacion-inventario",
+   "page": 2,
+   "section": "4. Permisos que solicita",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Respaldos",
+   "name": "Crear un respaldo",
+   "platform": "android",
+   "version": "1.0.1",
+   "synonyms": [
+    "respaldo",
+    "backup",
+    "copia de seguridad",
+    "guardar datos"
+   ],
+   "summary": "La información vive en tu equipo: guarda copias frecuentes fuera de él.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [
+    "Abre Más › Respaldos.",
+    "Pulsa Crear respaldo.",
+    "Copia el archivo fuera del equipo."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "instalacion-facturacion-inventario",
+   "page": 1,
+   "section": "3. Actualizar una instalación existente",
+   "status": "verificada"
+  },
+  {
+   "product": "facturacion-inventario",
+   "module": "Respaldos",
+   "name": "Restaurar un respaldo",
+   "platform": "android",
+   "version": "1.0.1",
+   "synonyms": [
+    "restaurar",
+    "recuperar datos",
+    "telefono nuevo",
+    "cambiar de telefono"
+   ],
+   "summary": "Recupera la información desde un archivo de respaldo.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [
+    "Abre Más › Respaldos › Restaurar.",
+    "Elige el archivo del respaldo.",
+    "Verifica productos, facturas y existencias."
+   ],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": "instalacion-facturacion-inventario",
+   "page": 1,
+   "section": "3. Actualizar una instalación existente",
+   "status": "verificada"
+  },
+  {
+   "product": "prestamos-enterprise",
+   "module": "Clientes y préstamos",
+   "name": "Registrar clientes",
+   "platform": "android",
+   "version": "",
+   "synonyms": [
+    "cliente",
+    "nuevo cliente",
+    "crear cliente"
+   ],
+   "summary": "La ficha pública confirma la gestión de clientes.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": null,
+   "page": null,
+   "section": "",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "prestamos-enterprise",
+   "module": "Clientes y préstamos",
+   "name": "Crear un préstamo",
+   "platform": "android",
+   "version": "",
+   "synonyms": [
+    "prestar",
+    "nuevo prestamo",
+    "crear prestamo",
+    "registrar prestamo",
+    "prestar dinero"
+   ],
+   "summary": "La ficha pública confirma la creación y seguimiento de préstamos.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": null,
+   "page": null,
+   "section": "",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "prestamos-enterprise",
+   "module": "Cobros",
+   "name": "Cobrar una cuota",
+   "platform": "android",
+   "version": "",
+   "synonyms": [
+    "cuota",
+    "cobrar cuota",
+    "registrar pago",
+    "cobro",
+    "pago",
+    "cobrar"
+   ],
+   "summary": "La ficha pública confirma el registro de cobros y pagos.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": null,
+   "page": null,
+   "section": "",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "prestamos-enterprise",
+   "module": "Cobros",
+   "name": "Intereses y mora",
+   "platform": "android",
+   "version": "",
+   "synonyms": [
+    "mora",
+    "interes",
+    "intereses",
+    "atraso",
+    "recargo"
+   ],
+   "summary": "La ficha pública confirma el cálculo de intereses y mora.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": null,
+   "page": null,
+   "section": "",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "prestamos-enterprise",
+   "module": "Cobros",
+   "name": "Compartir el recibo en PDF",
+   "platform": "android",
+   "version": "",
+   "synonyms": [
+    "recibo",
+    "compartir recibo",
+    "recibo por whatsapp",
+    "pdf",
+    "ver recibo",
+    "enviar recibo",
+    "imprimir recibo"
+   ],
+   "summary": "La ficha pública confirma recibos en PDF para compartir. Si el cobro ya existe, no lo registres otra vez.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": null,
+   "page": null,
+   "section": "",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "prestamos-enterprise",
+   "module": "Caja",
+   "name": "Caja",
+   "platform": "android",
+   "version": "",
+   "synonyms": [
+    "caja",
+    "cuadrar la caja",
+    "cuadre",
+    "cierre"
+   ],
+   "summary": "La ficha pública confirma el módulo de caja.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": null,
+   "page": null,
+   "section": "",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "prestamos-enterprise",
+   "module": "Reportes y datos",
+   "name": "Reportes y auditoría",
+   "platform": "android",
+   "version": "",
+   "synonyms": [
+    "reportes",
+    "auditoria",
+    "cartera",
+    "informe"
+   ],
+   "summary": "La ficha pública confirma reportes y auditoría.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": null,
+   "page": null,
+   "section": "",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "prestamos-enterprise",
+   "module": "Reportes y datos",
+   "name": "Importar y exportar",
+   "platform": "android",
+   "version": "",
+   "synonyms": [
+    "importar",
+    "exportar",
+    "excel"
+   ],
+   "summary": "La ficha pública confirma importación y exportación.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": null,
+   "page": null,
+   "section": "",
+   "status": "faltan_pasos"
+  },
+  {
+   "product": "prestamos-enterprise",
+   "module": "Cobros",
+   "name": "Abonar a capital",
+   "platform": "android",
+   "version": "",
+   "synonyms": [
+    "abono a capital",
+    "abono extraordinario",
+    "adelantar capital"
+   ],
+   "summary": "No aparece en la información pública.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": null,
+   "page": null,
+   "section": "",
+   "status": "pendiente"
+  },
+  {
+   "product": "prestamos-enterprise",
+   "module": "Cobros",
+   "name": "Anular un cobro",
+   "platform": "android",
+   "version": "",
+   "synonyms": [
+    "anular cobro",
+    "anulacion",
+    "cancelar pago",
+    "borrar cobro"
+   ],
+   "summary": "No aparece en la información pública.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": null,
+   "page": null,
+   "section": "",
+   "status": "pendiente"
+  },
+  {
+   "product": "prestamos-enterprise",
+   "module": "Reportes y datos",
+   "name": "Respaldos",
+   "platform": "android",
+   "version": "",
+   "synonyms": [
+    "respaldo",
+    "backup",
+    "copia de seguridad"
+   ],
+   "summary": "No aparece en la información pública.",
+   "requirements": "",
+   "permissions": "",
+   "steps": [],
+   "result": "",
+   "example": "",
+   "troubles": [],
+   "manual": null,
+   "page": null,
+   "section": "",
+   "status": "pendiente"
+  }
+ ]
+}

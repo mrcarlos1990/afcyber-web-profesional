@@ -153,6 +153,12 @@ def catalog_products():
     manual_map={}
     for link,manual in db.session.query(ProductManual,Manual).join(Manual,Manual.id==ProductManual.manual_id).filter(Manual.status=="publicado",Manual.is_active.is_(True),Manual.deleted_at.is_(None)):
         manual_map.setdefault(link.product_id,[]).append({"title":manual.title,"version":manual.version,"url":url_for("manual_detail",slug=manual.slug)})
+    direct={p.manual_id for p in programs if p.manual_id}
+    direct_manuals={m.id:m for m in Manual.query.filter(Manual.id.in_(sorted(direct)),Manual.status=="publicado",Manual.is_active.is_(True),Manual.deleted_at.is_(None))} if direct else {}
+    for item in programs:
+        manual=direct_manuals.get(item.manual_id)
+        entry=manual and {"title":manual.title,"version":manual.version,"url":url_for("manual_detail",slug=manual.slug)}
+        if entry and entry not in manual_map.get(item.id,[]):manual_map.setdefault(item.id,[]).append(entry)
     for item in programs:
         profile=profiles.get(item.id)
         if not item.is_active or item.status!="publicado" or (profile and profile.is_internal):continue
