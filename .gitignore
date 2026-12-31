@@ -52,3 +52,23 @@ venv/
 
 # Private migration archives, inventories and logs (never commit).
 /backups-migracion/
+
+# Secretos y artefactos privados externos
+*.dpapi
+*.dump
+*.afcbackup
+*.aes256gcm
+*.key
+*.pem
+secrets/
+backups/
+node_modules/
+
+# Keep only the empty public-upload sentinel.
+!static/uploads/
+static/uploads/*
+!static/uploads/.gitkeep
+
+*.apk
+# Manuales comerciales entregados a clientes, publicados con el sitio.
+!contenido/manuales/*.pdf

@@ -4,7 +4,18 @@ from dataclasses import dataclass
 import json
 import time
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener, HTTPRedirectHandler
+
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise URLError("Unexpected email provider redirect")
+
+
+def urlopen(request, timeout):
+    """Never forward backend authorization headers to a redirect destination."""
+    return build_opener(NoRedirect()).open(request, timeout=timeout)
 
 
 RESEND_EMAILS_URL = "https://api.resend.com/emails"

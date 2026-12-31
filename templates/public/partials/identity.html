@@ -28,10 +28,10 @@
     <article class="quality-band" id="calidad">
       <h3><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> Política de Calidad</h3>
       {% for paragraph in corporate.quality %}<p>{{ paragraph }}</p>{% endfor %}
-      <a class="corporate-link" href="{{ url_for('quality_policy') }}">Conocer nuestra Política de Calidad →</a>
+      <a class="corporate-link" href="{{ url_for('quality_policy') }}">Conocer nuestra Política de Calidad</a>
     </article>
     {% if not identity_internal %}
-    <a class="corporate-link" href="{{ url_for('public_catalog', catalog='about') }}">Conocer más sobre AFCyber Solutions →</a>
+    <a class="corporate-link" href="{{ url_for('public_catalog', catalog='about') }}">Conocer más sobre AFCyber Solutions</a>
     {% endif %}
   </div>
 </section>

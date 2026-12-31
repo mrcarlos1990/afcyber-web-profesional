@@ -1,0 +1,7 @@
+{% extends "admin/base.html" %}{% block content %}
+<header class="admin-header"><h1>Textos de la web</h1><p>Los cambios se publican al guardar. Si borras un texto, vuelve el original.</p></header>
+{% if errors %}<div class="alert alert-danger" role="alert">{% for error in errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+<form class="stacked-form" method="post"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+{% for title, fields in groups %}<section class="admin-card"><h2>{{ title }}</h2>{% for key, label, default, limit, long in fields %}<label>{{ label }}{% if long %}<textarea class="form-control" name="{{ key }}" maxlength="{{ limit }}" rows="2" placeholder="{{ default }}">{{ values.get(key, '') or default }}</textarea>{% else %}<input class="form-control" name="{{ key }}" maxlength="{{ limit }}" placeholder="{{ default }}" value="{{ values.get(key, '') or default }}">{% endif %}</label>{% endfor %}</section>{% endfor %}
+<section class="admin-card"><h2>Otros contenidos</h2><p>Los productos destacados se marcan en <a href="{{ url_for('admin_downloads') }}">Descargas</a>. Las capturas se cambian en <a href="{{ url_for('enterprise.manage_products') }}">Catálogo</a> y los contactos en <a href="{{ url_for('admin_settings') }}">Configuración</a>.</p></section>
+<button class="btn btn-primary">Guardar y publicar</button></form>{% endblock %}

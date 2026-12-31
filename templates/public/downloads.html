@@ -1,83 +1,39 @@
 {% extends "public/base.html" %}
 {% block content %}
-<nav class="navbar navbar-expand-lg fixed-top cyber-nav nav-scrolled" id="mainNav">
-  <div class="container">
-    <a class="navbar-brand" href="{{ url_for('index') }}#inicio"><span class="logo-mark">AF</span><span>{{ settings.company_name }}</span></a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Abrir menú"><span class="navbar-toggler-icon"></span></button>
-    <div class="collapse navbar-collapse" id="menu">
-      <ul class="navbar-nav ms-auto align-items-lg-center">
-        <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">Inicio</a></li>
-        <li class="nav-item"><a class="nav-link" href="{{ url_for('downloads') }}">Descargas</a></li>
-        <li class="nav-item"><a class="nav-link" href="{{ url_for('request_service') }}">Solicitar Servicio</a></li>
-      </ul>
-    </div>
-  </div>
-</nav>
-
-<main class="page-shell" id="contenido">
-  <section class="section">
-    <div class="container">
-      <div class="section-head reveal">
-        <span class="section-kicker">Descargas</span>
-        <h1>Programas, manuales y documentación disponible.</h1>
-        <p class="muted">Encuentra los recursos disponibles para tus soluciones AFCyber.</p>
-      </div>
-      <div class="download-tabs reveal" role="navigation" aria-label="Categorías de descargas">
-        <a class="{% if section == 'todo' %}active{% endif %}" href="{{ url_for('downloads') }}">Todo</a>
-        <a class="{% if section == 'programas' %}active{% endif %}" href="{{ url_for('download_programs') }}">Programas</a>
-        <a class="{% if section == 'manuales' %}active{% endif %}" href="{{ url_for('download_manuals') }}">Manuales</a>
-      </div>
-
-      {% if section in ['todo', 'programas'] %}
-      <div class="section-head compact reveal"><h2>Programas</h2></div>
-      <div class="download-grid">
-        {% for item in programs %}
-        <article class="download-card reveal">
-          {% if item.image %}<img src="{{ item.image|asset }}" alt="{{ item.name }}" loading="lazy">{% else %}<div class="download-icon"><i class="fa-solid fa-laptop-code"></i></div>{% endif %}
-          <div>
-            <span>{{ item.category }} · {{ item.version }}</span>
-            <h3>{{ item.name }}</h3>
-            <p>{{ item.short_description }}</p>
-            <small>{{ item.operating_system }} · {{ item.architecture }} · {{ item.file_size|filesize }} · SHA-256 registrado</small>
-            <div class="card-actions">
-              <a class="btn btn-cyber" href="{{ url_for('download_program', slug=item.slug) }}"><i class="fa-solid fa-download"></i>Descargar</a>
-              <a class="btn btn-glass" href="{{ url_for('program_detail', slug=item.slug) }}">Ver detalles</a>
-              <a class="btn btn-glass js-wa" href="#" data-message="Hola AFCyber Solutions, quiero solicitar licencia o soporte para {{ item.name }}.">Soporte</a>
-            </div>
-          </div>
-        </article>
-        {% else %}
-        <article class="download-empty reveal"><h3>No hay programas disponibles</h3><p>Consulta información sobre nuestros programas.</p><a href="{{ url_for('contact_page') }}">Solicitar información →</a></article>
-        {% endfor %}
-      </div>
-      {% endif %}
-
-      {% if section in ['todo', 'manuales'] %}
-      <div class="section-head compact reveal"><h2>Manuales y documentación</h2></div>
-      <div class="download-grid">
-        {% for item in manuals %}
-        <article class="download-card reveal">
-          <div class="download-icon"><i class="fa-solid fa-file-pdf"></i></div>
-          <div>
-            <span>{{ item.category }} · {{ item.version }}</span>
-            <h3>{{ item.title }}</h3>
-            <p>{{ item.description }}</p>
-            <small>{{ item.file_format }} · {{ item.file_size|filesize }} · {{ item.download_count }} descargas</small>
-            <div class="card-actions">
-              <a class="btn btn-cyber" href="{{ url_for('download_manual', slug=item.slug) }}"><i class="fa-solid fa-download"></i>Descargar</a>
-              <a class="btn btn-glass" href="{{ url_for('manual_detail', slug=item.slug) }}">Ver</a>
-            </div>
-          </div>
-        </article>
-        {% else %}
-        <article class="download-empty reveal"><h3>No hay manuales disponibles</h3><p>Contacta con soporte para solicitar documentación.</p><a href="{{ url_for('contact_page') }}">Solicitar información →</a></article>
-        {% endfor %}
-      </div>
-      {% endif %}
-    </div>
-  </section>
-</main>
-
-<a class="wa-float js-wa" href="#" data-message="Hola AFCyber Solutions, quiero información sobre descargas." aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
-<button class="top-button" id="topButton" type="button" aria-label="Volver arriba"><i class="fa-solid fa-arrow-up"></i></button>
+{% include "public/partials/nav.html" %}
+<main id="contenido" tabindex="-1" class="page-shell">
+<header class="download-hero tone-dark"><div class="container">
+  <h1>{{ texto('descargas.titulo') }}</h1><p class="hero-lead">{{ texto('descargas.texto') }}</p>
+  <form class="download-search" method="get" role="search" action="{{ request.path }}"><label class="quote-trap" for="buscar">Buscar programas</label><input class="form-control" id="buscar" type="search" name="q" value="{{ query }}" maxlength="120" placeholder="Nombre, función o negocio">{% if platform %}<input type="hidden" name="plataforma" value="{{ platform }}">{% endif %}<button class="btn btn-cyber" type="submit">Buscar</button></form>
+  <nav class="download-tabs" aria-label="Filtrar descargas">
+    <a href="{{ url_for('downloads') }}" {% if section == 'todo' and not platform %}aria-current="page"{% endif %}>Todos</a>
+    <a href="{{ url_for('downloads', plataforma='android') }}" {% if platform == 'android' %}aria-current="page"{% endif %}>Android</a>
+    <a href="{{ url_for('downloads', plataforma='windows') }}" {% if platform == 'windows' %}aria-current="page"{% endif %}>Windows</a>
+    <a href="{{ url_for('download_manuals') }}" {% if section == 'manuales' %}aria-current="page"{% endif %}>Manuales</a>
+  </nav>
+</div></header>
+<div class="container section">
+  {% include "public/partials/flash.html" %}
+  {% if query %}<p role="status">Resultados para «{{ query }}»: {{ ready|length + pending|length + manuals|length }}. <a href="{{ request.path }}">Quitar la búsqueda</a></p>{% endif %}
+  {% if section != 'manuales' %}
+  {% if device == 'ios' %}<div class="device-note"><p>Estos programas funcionan en Android y Windows. Desde tu iPhone o iPad puedes ver la información y enviarte el enlace para descargar en el otro equipo.</p><button class="btn btn-glass" type="button" data-share="{{ url_for('downloads') }}">Compartir enlace</button></div>
+  {% elif device in release_platforms and not platform and ready %}<div class="device-note"><p>Usas {{ release_platforms[device].label }}. Primero ves los programas que puedes instalar en este equipo.</p></div>{% endif %}
+  <h2>Programas para descargar</h2>
+  {% for product in ready %}<article class="download-row">
+    <a class="download-thumb" href="{{ product.url }}" tabindex="-1" aria-hidden="true">{% if product.image %}<img src="{{ product.image }}" alt="" loading="lazy">{% else %}{{ product.name }}{% endif %}</a>
+    <div><h3><a href="{{ product.url }}">{{ product.name }}</a></h3><p>{{ product.description }}</p>{% if product.recommended_business %}<p>Para {{ product.recommended_business }}.</p>{% endif %}<a class="text-link" href="{{ product.url }}">Ver capturas, requisitos y novedades</a></div>
+    <div class="download-options">{% for item in product.editions %}<div><a class="btn {{ 'btn-glass' if device == 'ios' else 'btn-download' }}" href="{{ item.url }}">Descargar {{ item.extension }} para {{ item.platform_label }}</a><small>{% if item.version %}Versión {{ item.version }}, {% endif %}{{ item.size|filesize }}{% if item.architecture and item.platform == 'windows' %}, {{ item.architecture }}{% endif %}</small></div>{% endfor %}</div>
+  </article>{% else %}<div class="download-empty"><h3>{{ 'No encontramos un programa con esa búsqueda' if query else 'No hay programas disponibles para descargar' }}</h3><p>{{ 'Prueba con otra palabra, como «ventas» o «mantenimiento».' if query else texto('descargas.sin_archivo') }}</p><a class="btn btn-glass" href="{{ url_for('contact_page') }}">Solicitar disponibilidad</a></div>{% endfor %}
+  {% if ready %}<p class="muted section-link">{{ texto('descargas.licencia') }}</p>{% endif %}
+  {% if pending %}<h2 class="section-link">Consulta de disponibilidad</h2><p class="muted">{{ texto('descargas.sin_archivo') }}</p>
+  {% for product in pending %}<article class="download-row"><a class="download-thumb" href="{{ product.url }}" tabindex="-1" aria-hidden="true">{% if product.image %}<img src="{{ product.image }}" alt="" loading="lazy">{% else %}{{ product.name }}{% endif %}</a>
+    <div><h3><a href="{{ product.url }}">{{ product.name }}</a></h3><p>{{ product.description }}</p></div>
+    <div class="download-options"><a class="btn btn-cyber" href="{{ url_for('quotes.form', product=product.name) }}">Solicitar disponibilidad</a><a class="btn btn-glass js-wa" href="{{ url_for('contact_page') }}" data-message="Hola AFCyber Solutions, quiero saber cuándo estará disponible {{ product.name }}.">Consultar por WhatsApp</a></div></article>{% endfor %}{% endif %}
+  {% endif %}
+  {% if section != 'programas' and (not platform) %}<h2 class="section-link">Manuales</h2>
+  {% for item in manuals %}<article class="download-card"><div><h3><a href="{{ url_for('manual_detail', slug=item.slug) }}">{{ item.title }}</a></h3><p>{{ item.description }}</p><small>{{ item.file_format }}, {{ item.file_size|filesize }}{% if item.version %}, versión {{ item.version }}{% endif %}</small></div><a class="btn btn-glass" href="{{ url_for('download_manual', slug=item.slug) }}">Descargar manual</a></article>
+  {% else %}<div class="download-empty"><h3>No hay manuales {{ 'con esa búsqueda' if query else 'publicados todavía' }}</h3><p>Escríbenos y te enviamos la documentación de tu programa.</p><a class="btn btn-glass" href="{{ url_for('contact_page') }}">Pedir un manual</a></div>{% endfor %}{% endif %}
+  <p class="section-link"><a href="{{ url_for('download_programs') }}">Ver solo programas</a></p>
+</div></main>
+{% include "public/partials/footer.html" %}{% include "public/partials/floating.html" %}
 {% endblock %}

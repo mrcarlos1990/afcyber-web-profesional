@@ -7,6 +7,8 @@
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#{{ 'navbarMenu' if static_site else 'menu' }}" aria-controls="{{ 'navbarMenu' if static_site else 'menu' }}" aria-expanded="false" aria-label="Abrir menú"><span class="navbar-toggler-icon"></span></button>
     <div class="collapse navbar-collapse" id="{{ 'navbarMenu' if static_site else 'menu' }}">
       <ul class="navbar-nav ms-auto align-items-lg-center">
+        <li class="nav-item enterprise-menu"><details><summary>Productos y recursos</summary><div class="enterprise-mega"><div><strong>Software empresarial</strong><a href="{{ url_for('enterprise.suite') }}">Explorar AFCyber Software Suite</a><a href="{{ url_for('enterprise.documentation') }}">Centro de documentación</a><a href="{{ url_for('enterprise_support.support') }}">Centro de soporte</a><a href="{{ url_for('downloads') }}">Descargas autorizadas</a></div><div><strong>Empresa y servicios</strong><a href="{{ url_for('public_catalog', catalog='services') }}">Servicios tecnológicos</a><a href="{{ url_for('enterprise.legal') }}">Centro legal</a><a href="{{ url_for('quotes.form') }}">Cotización personalizada</a></div></div></details></li>
+        <li class="nav-item"><button type="button" class="enterprise-theme" aria-label="Cambiar a modo claro" aria-pressed="false" hidden>Modo claro</button></li>
         <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}#inicio">Inicio</a></li>
         <li class="nav-item"><a class="nav-link" href="{{ url_for('public_catalog', catalog='services') }}">Servicios</a></li>
         <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}#soluciones">Soluciones</a></li>

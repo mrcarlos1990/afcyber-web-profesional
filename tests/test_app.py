@@ -2,6 +2,9 @@ import io
 import os
 import re
 import shutil
+import subprocess
+import sys
+from unittest.mock import patch
 import tempfile
 import unittest
 from datetime import timedelta
@@ -42,6 +45,56 @@ def tearDownModule():
 
 
 class AppTests(unittest.TestCase):
+    def test_production_import_does_not_require_database_connection(self):
+        isolated_storage = tempfile.mkdtemp(prefix="afcyber-prod-import-")
+        env = os.environ.copy()
+        env.update(
+            {
+                "FLASK_DEBUG": "0",
+                "AUTO_CREATE_DB": "0",
+                "VALIDATE_DATABASE_ON_STARTUP": "0",
+                "DATABASE_URL": "postgresql+psycopg://probe:probe@127.0.0.1:65432/afcyber_probe",
+                "SECRET_KEY": "test-secret-key-with-more-than-32-characters",
+                "ADMIN_PASSWORD": "StrongAdmin123",
+                "BASE_URL": "https://example.test",
+                "PRIVATE_STORAGE_ROOT": isolated_storage,
+                "EMAIL_PROVIDER": "smtp",
+                "REQUIRE_EMAIL_DELIVERY": "0",
+            }
+        )
+        try:
+            result = subprocess.run(
+                [sys.executable, "-c", "import app; print('IMPORT_OK')"],
+                cwd=Path(__file__).resolve().parents[1],
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=20,
+            )
+        finally:
+            shutil.rmtree(isolated_storage, ignore_errors=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("IMPORT_OK", result.stdout)
+
+    def test_health_readiness_and_head_probes(self):
+        health = self.client.get("/health")
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(health.json, {"status": "ok"})
+        self.assertEqual(self.client.head("/health").status_code, 200)
+
+        ready = self.client.get("/ready")
+        self.assertEqual(ready.status_code, 200)
+        self.assertEqual(ready.json, {"status": "ready"})
+        with patch.object(app_module.db.session, "execute", side_effect=RuntimeError("database detail")):
+            unavailable = self.client.get("/ready")
+        self.assertEqual(unavailable.status_code, 503)
+        self.assertEqual(unavailable.json, {"status": "not_ready"})
+
+        with patch.object(app_module, "get_settings", side_effect=AssertionError("HEAD debe ser ligero")):
+            response = self.client.head("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_data(), b"")
+
     def setUp(self):
         self.app = app_module.app
         self.app.config.update(TESTING=True)

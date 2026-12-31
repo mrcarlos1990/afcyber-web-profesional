@@ -46,3 +46,6 @@
  .assistant-compare th { background:#007bff30; }
  .assistant-compare td::before { content:attr(data-product); display:block; font-weight:700; color:#8eeaff; margin-bottom:6px; }
 }
+
+.assistant-message th:first-child { min-width:84px; overflow-wrap:normal; word-break:normal; hyphens:auto; }
+.assistant-message table { overflow-wrap:break-word; word-break:normal; }

@@ -3,44 +3,54 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
   <title>Admin | {{ settings.company_name }}</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
   <link href="{{ url_for('static', filename='css/admin.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static',filename='css/enterprise-admin.css', v=asset_version) }}" rel="stylesheet">
 </head>
-<body>
-  <aside class="admin-sidebar">
-    <a class="admin-brand" href="{{ url_for('admin_dashboard') }}"><span>AF</span>AFCyber Admin</a>
+<body class="admin-enterprise">
+  <aside class="admin-sidebar" id="admin-navigation" aria-label="Navegación administrativa">
+    <a class="admin-brand" href="{{ url_for('admin_dashboard') }}"><img src="{{ url_for('static', filename='img/brand-transparent.webp') }}" alt="" width="534" height="372">Panel AFCyber</a>
     <nav>
-      <a href="{{ url_for('admin_dashboard') }}"><i class="fa-solid fa-chart-line"></i>Dashboard</a>
-      <a href="{{ url_for('admin_settings') }}"><i class="fa-solid fa-sliders"></i>Configuración</a>
-      <a href="{{ url_for('admin_hero') }}"><i class="fa-solid fa-wand-magic-sparkles"></i>Hero</a>
-      <a href="{{ url_for('admin_about') }}"><i class="fa-solid fa-building-shield"></i>Nosotros</a>
-      <a href="{{ url_for('admin_ceo') }}"><i class="fa-solid fa-user-tie"></i>CEO/Fundador</a>
-      <a href="{{ url_for('admin_services') }}"><i class="fa-solid fa-layer-group"></i>Servicios</a>
-      <a href="{{ url_for('admin_downloads') }}"><i class="fa-solid fa-download"></i>Descargas</a>
-      <a href="{{ url_for('admin_service_requests') }}"><i class="fa-solid fa-clipboard-list"></i>Solicitudes</a>
-      <a href="{{ url_for('admin_documents') }}"><i class="fa-solid fa-file-signature"></i>Documentos y firmas</a>
-      <a href="{{ url_for('admin_document_templates') }}"><i class="fa-solid fa-file-lines"></i>Plantillas</a>
-      <a href="{{ url_for('admin_plans') }}"><i class="fa-solid fa-tags"></i>Planes</a>
-      <a href="{{ url_for('admin_portfolio') }}"><i class="fa-solid fa-briefcase"></i>Portafolio</a>
-      <a href="{{ url_for('admin_testimonials') }}"><i class="fa-solid fa-star"></i>Testimonios</a>
-      <a href="{{ url_for('admin_faq') }}"><i class="fa-solid fa-circle-question"></i>FAQ</a>
-      <a href="{{ url_for('admin_social') }}"><i class="fa-solid fa-share-nodes"></i>Redes</a>
-      <a href="{{ url_for('quotes.admin_list') }}"><i class="fa-solid fa-file-invoice"></i>Solicitudes de cotización</a>
-      <a href="{{ url_for('admin_messages') }}"><i class="fa-solid fa-inbox"></i>Mensajes</a>
-      <a href="{{ url_for('admin_users') }}"><i class="fa-solid fa-users-gear"></i>Usuarios</a>
-      <a href="{{ url_for('index') }}" target="_blank" rel="noopener"><i class="fa-solid fa-eye"></i>Ver web</a>
+      {% if can_admin_url(url_for('admin_dashboard')) %}<a href="{{ url_for('admin_dashboard') }}"><i class="fa-solid fa-chart-line"></i>Resumen</a>{% endif %}
+      {% if can_admin_url(url_for('admin_settings')) %}<a href="{{ url_for('admin_settings') }}"><i class="fa-solid fa-sliders"></i>Configuración</a>{% endif %}
+      {% if can_admin_url(url_for('admin_hero')) %}<a href="{{ url_for('admin_hero') }}"><i class="fa-solid fa-wand-magic-sparkles"></i>Hero</a>{% endif %}
+      {% if can_admin_url(url_for('site_content.texts')) %}<a href="{{ url_for('site_content.texts') }}"><i class="fa-solid fa-pen"></i>Textos de la web</a>{% endif %}
+      {% if can_admin_url(url_for('admin_about')) %}<a href="{{ url_for('admin_about') }}"><i class="fa-solid fa-building-shield"></i>Nosotros</a>{% endif %}
+      {% if can_admin_url(url_for('admin_ceo')) %}<a href="{{ url_for('admin_ceo') }}"><i class="fa-solid fa-user-tie"></i>CEO/Fundador</a>{% endif %}
+      {% if can_admin_url(url_for('admin_services')) %}<a href="{{ url_for('admin_services') }}"><i class="fa-solid fa-layer-group"></i>Servicios</a>{% endif %}
+      {% if can_admin_url(url_for('enterprise_content.documentation')) %}<a href="{{ url_for('enterprise_content.documentation') }}"><i class="fa-solid fa-book"></i>Centro documental</a>{% endif %}
+      {% if can_admin_url(url_for('enterprise_content.legal_drafts')) %}<a href="{{ url_for('enterprise_content.legal_drafts') }}"><i class="fa-solid fa-scale-balanced"></i>Borradores legales</a>{% endif %}
+      {% if can_admin_url(url_for('enterprise.manage_products')) %}<a href="{{ url_for('enterprise.manage_products') }}"><i class="fa-solid fa-layer-group"></i>Catálogo Enterprise</a>{% endif %}
+      {% if can_admin_url(url_for('admin_afcyber_prestamos_app')) %}<a href="{{ url_for('admin_afcyber_prestamos_app') }}"><i class="fa-brands fa-android"></i>Versiones Android</a>{% endif %}
+      {% if can_admin_url(url_for('admin_downloads')) %}<a href="{{ url_for('admin_downloads') }}"><i class="fa-solid fa-download"></i>Descargas</a>{% endif %}
+      {% if can_admin_url(url_for('admin_service_requests')) %}<a href="{{ url_for('admin_service_requests') }}"><i class="fa-solid fa-clipboard-list"></i>Solicitudes</a>{% endif %}
+      {% if can_admin_url(url_for('admin_documents')) %}<a href="{{ url_for('admin_documents') }}"><i class="fa-solid fa-file-signature"></i>Documentos y firmas</a>{% endif %}
+      {% if can_admin_url(url_for('admin_document_templates')) %}<a href="{{ url_for('admin_document_templates') }}"><i class="fa-solid fa-file-lines"></i>Plantillas</a>{% endif %}
+      {% if can_admin_url(url_for('admin_plans')) %}<a href="{{ url_for('admin_plans') }}"><i class="fa-solid fa-tags"></i>Planes</a>{% endif %}
+      {% if can_admin_url(url_for('admin_portfolio')) %}<a href="{{ url_for('admin_portfolio') }}"><i class="fa-solid fa-briefcase"></i>Portafolio</a>{% endif %}
+      {% if can_admin_url(url_for('admin_testimonials')) %}<a href="{{ url_for('admin_testimonials') }}"><i class="fa-solid fa-star"></i>Testimonios</a>{% endif %}
+      {% if can_admin_url(url_for('admin_faq')) %}<a href="{{ url_for('admin_faq') }}"><i class="fa-solid fa-circle-question"></i>FAQ</a>{% endif %}
+      {% if can_admin_url(url_for('admin_social')) %}<a href="{{ url_for('admin_social') }}"><i class="fa-solid fa-share-nodes"></i>Redes</a>{% endif %}
+      {% if can_admin_url(url_for('quotes.admin_list')) %}<a href="{{ url_for('quotes.admin_list') }}"><i class="fa-solid fa-file-invoice"></i>Solicitudes de cotización</a>{% endif %}
+      {% if can_admin_url(url_for('admin_messages')) %}<a href="{{ url_for('admin_messages') }}"><i class="fa-solid fa-inbox"></i>Mensajes</a>{% endif %}
+      {% if can('users.manage') %}<a href="{{ url_for('enterprise_security.roles') }}"><i class="fa-solid fa-user-shield"></i>Roles y permisos</a>{% endif %}
+      {% if can('audit.read') %}<a href="{{ url_for('enterprise_security.audit') }}"><i class="fa-solid fa-list-check"></i>Auditoría</a>{% endif %}
+      {% if can_admin_url(url_for('admin_users')) %}<a href="{{ url_for('admin_users') }}"><i class="fa-solid fa-users-gear"></i>Usuarios</a>{% endif %}
+      {% if can_admin_url(url_for('index')) %}<a href="{{ url_for('index') }}" target="_blank" rel="noopener"><i class="fa-solid fa-eye"></i>Ver web</a>{% endif %}
       <form class="sidebar-logout" method="post" action="{{ url_for('admin_logout') }}">
         <button type="submit"><i class="fa-solid fa-right-from-bracket"></i>Salir</button>
       </form>
     </nav>
   </aside>
-  <main class="admin-main">
+  <header class="admin-topbar"><button type="button" id="admin-menu-toggle" aria-controls="admin-navigation" aria-expanded="false">Menú</button><span>{{ settings.company_name }}</span><div><button type="button" class="enterprise-theme" hidden aria-pressed="false">Modo claro</button>{% if current_user.is_authenticated %}<span>{{ current_user.name }}</span>{% endif %}</div></header>
+  <main class="admin-main" id="contenido-admin" tabindex="-1">
     {% include "public/partials/flash.html" %}
     {% block content %}{% endblock %}
   </main>
-  <script>
+  <script nonce="{{ csp_nonce }}">
     window.CSRF_TOKEN = "{{ csrf_token }}";
     document.querySelectorAll('form[method="post"], form[method="POST"]').forEach((form) => {
       if (!form.querySelector('input[name="_csrf_token"]')) {
@@ -53,5 +63,7 @@
     });
   </script>
   <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+  <script src="{{ url_for('static',filename='js/enterprise.js') }}" defer></script>
+  <script src="{{ url_for('static',filename='js/enterprise-admin.js') }}" defer></script>
 </body>
 </html>

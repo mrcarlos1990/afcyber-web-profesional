@@ -1,19 +1,10 @@
 {% extends "public/base.html" %}
+{% set page_robots = 'noindex' %}
 {% block content %}
-<main class="error-page">
-  <section class="section">
-    <div class="container">
-      <div class="error-card">
-        <span class="section-kicker">AFCyber Solutions</span>
-        <h1>{{ code }}</h1>
-        <h2>{{ title }}</h2>
-        <p>{{ message }}</p>
-        <div class="hero-actions">
-          <a class="btn btn-cyber" href="{{ url_for('index') }}">Volver al inicio</a>
-          <a class="btn btn-glass js-wa" href="#" data-message="Hola AFCyber Solutions, necesito ayuda con la página web.">Contactar por WhatsApp</a>
-        </div>
-      </div>
-    </div>
-  </section>
-</main>
+{% include "public/partials/nav.html" %}
+<main class="error-page" id="contenido" tabindex="-1"><div class="container"><div class="error-card">
+  <h1>Error {{ code }}</h1><h2>{{ title }}</h2><p>{{ message }}</p>
+  <div class="hero-actions"><a class="btn btn-cyber" href="{{ action_url|default(url_for('index'), true) }}">{{ action_text|default('Volver al inicio', true) }}</a><a class="btn btn-glass" href="{{ url_for('downloads') }}">Ver descargas</a><a class="btn btn-glass js-wa" href="{{ url_for('contact_page') }}" data-message="Hola AFCyber Solutions, necesito ayuda con la página web.">Pedir ayuda por WhatsApp</a></div>
+</div></div></main>
+{% include "public/partials/footer.html" %}
 {% endblock %}

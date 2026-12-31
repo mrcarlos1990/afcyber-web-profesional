@@ -1,23 +1,17 @@
 {% extends "public/base.html" %}
 {% block content %}
-<nav class="navbar navbar-expand-lg fixed-top cyber-nav nav-scrolled" id="mainNav">
-  <div class="container">
-    <a class="navbar-brand" href="{{ url_for('index') }}#inicio"><span class="logo-mark">AF</span><span>{{ settings.company_name }}</span></a>
-    <div class="ms-auto"><a class="btn btn-glass" href="{{ url_for('downloads') }}">Volver a descargas</a></div>
-  </div>
-</nav>
+{% include "public/partials/nav.html" %}
 <main class="page-shell" id="contenido">
   <section class="section">
     <div class="container">
-      <article class="detail-panel reveal">
+      <article class="detail-panel">
         <span class="section-kicker">{{ "Programa" if kind == "programa" else "Manual" }}</span>
         <h1>{{ item.name if kind == "programa" else item.title }}</h1>
         <p class="muted">{{ item.description }}</p>
         <div class="detail-grid">
           <span><strong>Versión</strong>{{ item.version }}</span>
           <span><strong>Categoría</strong>{{ item.category }}</span>
-          <span><strong>Estado</strong>{{ item.status }}</span>
-          <span><strong>Tamaño</strong>{{ item.file_size|filesize }}</span>
+                    <span><strong>Tamaño</strong>{{ item.file_size|filesize }}</span>
           <span><strong>Actualización</strong>{{ item.updated_on.strftime('%d/%m/%Y') if item.updated_on else 'No indicada' }}</span>
           <span><strong>SHA-256</strong>{{ item.sha256 or 'Pendiente' }}</span>
           {% if kind == "programa" %}
@@ -30,8 +24,10 @@
         {% if kind == "programa" and item.requirements %}
         <div class="detail-copy"><h2>Requisitos mínimos</h2><p>{{ item.requirements }}</p></div>
         {% endif %}
+        {% if kind == "programa" %}{% include "public/partials/enterprise-gallery.html" %}{% endif %}
         <div class="card-actions">
-          <a class="btn btn-cyber" href="{{ url_for('download_program', slug=item.slug) if kind == 'programa' else url_for('download_manual', slug=item.slug) }}"><i class="fa-solid fa-download"></i>Descargar</a>
+          {% if item.file_path or item.external_url %}<a class="btn btn-cyber" href="{{ url_for('download_program', slug=item.slug) if kind == 'programa' else url_for('download_manual', slug=item.slug) }}"><i class="fa-solid fa-download"></i>Descargar</a>{% else %}<p>Este producto se publica para consulta comercial. No hay un instalador disponible para descarga.</p>{% endif %}
+          <a class="btn btn-glass" href="{{ url_for('quotes.form', product=item.name if kind == 'programa' else item.title) }}">Solicitar cotización</a>
           {% if kind == "programa" and item.manual %}<a class="btn btn-glass" href="{{ url_for('manual_detail', slug=item.manual.slug) }}">Manual relacionado</a>{% endif %}
           <a class="btn btn-glass" href="{{ url_for('request_service') }}">Solicitar licencia o soporte</a>
         </div>
@@ -39,4 +35,6 @@
     </div>
   </section>
 </main>
+{% include "public/partials/footer.html" %}
+{% include "public/partials/floating.html" %}
 {% endblock %}

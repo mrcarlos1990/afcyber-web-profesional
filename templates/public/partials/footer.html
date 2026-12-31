@@ -1,1 +1,27 @@
-{% include "public/partials/corporate-footer.html" %}
+{% if static_site %}{% include "public/partials/corporate-footer.html" %}{% else %}
+<footer class="footer tone-dark">
+  <div class="container">
+    <div class="corporate-footer-grid">
+      <div>
+        <a class="footer-brand" href="{{ url_for('index') }}"><img src="{{ settings.logo|asset if settings.logo else url_for('static', filename='img/brand-transparent.webp') }}" alt="" width="534" height="372" loading="lazy"><span>{{ corporate.name }}</span></a>
+        <p>{{ corporate.summary }}</p>
+        {% set networks = (social_links or [])|rejectattr('url', 'in', ['', '#', none])|list %}
+        {% if networks %}<div class="socials">{% for social in networks %}<a href="{{ social.url }}" target="_blank" rel="noopener" aria-label="{{ social.name }}"><i class="{{ social.icon }}" aria-hidden="true"></i></a>{% endfor %}</div>{% endif %}
+      </div>
+      <nav aria-label="Programas y ayuda"><h2>Programas</h2>
+        <a href="{{ url_for('enterprise.suite') }}">Productos</a><a href="{{ url_for('downloads') }}">Descargas</a><a href="{{ url_for('enterprise.documentation') }}">Manuales</a><a href="{{ url_for('enterprise_support.support') }}">Soporte</a><a href="{{ url_for('request_service') }}">Solicitar servicio</a>
+      </nav>
+      <nav aria-label="Empresa"><h2>Empresa</h2>
+        <a href="{{ url_for('public_catalog', catalog='about') }}">Nosotros</a><a href="{{ url_for('public_catalog', catalog='services') }}">Servicios</a>{% if public_portfolio_available %}<a href="{{ url_for('public_catalog', catalog='portfolio') }}">Proyectos</a>{% endif %}<a href="{{ url_for('quality_policy') }}">Política de Calidad</a><a href="{{ url_for('faq_page') }}">Preguntas frecuentes</a>
+      </nav>
+      <div><h2>Contacto</h2>
+        {% for index in [0, 1, 3] %}<a href="mailto:{{ corporate.contacts[index].email }}">{{ corporate.contacts[index].email }}</a>{% endfor %}
+        <a class="js-wa" href="{{ url_for('contact_page') }}" data-message="Hola AFCyber Solutions, quiero solicitar información.">WhatsApp: {{ settings.phone }}</a>
+        <a href="{{ url_for('contact_page') }}">Ver todos los contactos</a>
+      </div>
+    </div>
+    <div class="corporate-legal-links">{% for legal in corporate.legal_links %}<a href="{{ url_for('legal_document', document=legal.document) }}">{{ legal.name }}</a>{% endfor %}</div>
+    <div class="footer-bottom"><span>© <span id="year"></span> {{ corporate.name }}. {{ settings.copyright_text }}</span>{% if settings.footer_text %}<span>{{ settings.footer_text }}</span>{% endif %}</div>
+  </div>
+</footer>
+{% endif %}

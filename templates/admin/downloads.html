@@ -1,34 +1,48 @@
 {% extends "admin/base.html" %}
 {% block content %}
-<div class="admin-header"><h1>Gestión de Descargas</h1><p>Administra programas y manuales sin exponer rutas internas ni subir ejecutables al área pública.</p></div>
-
+<header class="admin-header"><h1>Descargas</h1><p>Sube un instalador, revisa lo que el servidor comprobó y publícalo. La versión anterior queda guardada.</p><p><a href="{{ url_for('enterprise_downloads.statistics') }}">Ver estadísticas</a></p></header>
+{% set labels = {'borrador': 'Borrador', 'publicado': 'Publicada', 'anterior': 'Anterior', 'retirado': 'Retirada'} %}
+{% macro release_fields(prefix) %}<div class="admin-form-grid">
+  <label>Producto<select class="form-select" name="product_id" required><option value="">Elige un producto</option>{% for item in programs if item.id not in forbidden %}<option value="{{ item.id }}">{{ item.name }}</option>{% endfor %}</select></label>
+  <label>Plataforma<select class="form-select" name="platform" data-platform required>{% for code, info in release_platforms.items() %}<option value="{{ code }}">{{ info.label }}</option>{% endfor %}</select></label>
+  <label>Arquitectura<select class="form-select" name="architecture" data-architecture required>{% for code, info in release_platforms.items() %}{% for value, label in info.architectures.items() %}<option value="{{ value }}" data-for="{{ code }}">{{ label }}</option>{% endfor %}{% endfor %}</select></label>
+  <label>Versión<input class="form-control" name="version" placeholder="1.2.0" maxlength="40" required></label></div>
+  <label>Novedades<textarea class="form-control" name="release_notes" rows="3" maxlength="12000" placeholder="Qué cambió para el cliente"></textarea></label>{% endmacro %}
+<section class="admin-card"><h2>Subir APK, EXE o MSI</h2>
+  {% if storage == 'local' %}<p class="storage-note">Los archivos se guardarán en el servidor. En producción, usa «Vincular archivo oficial» o configura GitHub Releases: el servidor actual borra los archivos al reiniciarse.</p>{% endif %}
+  <form class="stacked-form" id="release-upload" action="{{ url_for('enterprise_downloads.upload_start') }}" method="post" data-max="{{ max_mb }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">{{ release_fields('subir') }}
+  <label>Archivo (hasta {{ max_mb }} MB)<input class="form-control" type="file" name="package" accept=".apk,.exe,.msi" required></label>
+  <progress id="release-progress" max="100" value="0" hidden></progress><p id="release-status" role="status"></p><div class="form-actions"><button class="btn btn-primary" type="submit">Subir y comprobar</button> <button class="btn btn-outline-primary" type="button" id="release-pause" hidden>Pausar</button></div></form></section>
+<section class="admin-card" id="vincular"><h2>Vincular archivo oficial</h2><p>Para un archivo que ya está en GitHub Releases de {{ repository }}. El servidor lo descarga, lo comprueba y crea el borrador.</p>
+  <form class="stacked-form" method="post" action="{{ url_for('enterprise_downloads.link_official') }}">{{ release_fields('vincular') }}<label>Enlace del archivo<input class="form-control" type="url" name="official_url" placeholder="https://github.com/{{ repository }}/releases/download/…" required></label><div class="form-actions"><button class="btn btn-primary">Comprobar y crear borrador</button></div></form></section>
+<section class="admin-card"><h2>Versiones</h2>{% for product in programs if releases.get(product.id) %}<h3>{{ product.name }}</h3><div class="admin-table-scroll"><table class="table"><thead><tr><th>Versión</th><th>Plataforma</th><th>Estado</th><th>Tamaño</th><th></th></tr></thead><tbody>{% for item in releases[product.id] %}<tr><td>{{ item.version }}</td><td>{{ item.platform }}</td><td><span class="state state-{{ item.status }}">{{ labels[item.status] }}</span></td><td>{{ item.file_size|filesize }}</td><td><a href="{{ url_for('enterprise_downloads.release_detail', identifier=item.id) }}">Revisar</a></td></tr>{% endfor %}</tbody></table></div>{% else %}{% endfor %}{% if not releases %}<p>Todavía no hay versiones. Sube el primer instalador.</p>{% endif %}</section>
 <section class="admin-card">
-  <h2>Nuevo programa</h2>
+  <h2>Nuevo producto</h2>
   <form class="stacked-form" method="post" enctype="multipart/form-data">
     <input type="hidden" name="item_type" value="program">
     <div class="grid-4">
-      <input class="form-control" name="name" placeholder="Nombre" required>
-      <input class="form-control" name="version" placeholder="Versión">
-      <input class="form-control" name="category" placeholder="Categoría">
-      <input class="form-control" name="target_business" placeholder="Negocio dirigido">
-      <input class="form-control" name="operating_system" placeholder="Sistema operativo">
-      <input class="form-control" name="architecture" placeholder="Arquitectura">
-      <input class="form-control" name="license_type" placeholder="Licencia">
-      <input class="form-control" type="date" name="updated_on">
-      <input class="form-control" name="short_description" placeholder="Descripción corta" required>
-      <select class="form-control" name="manual_id"><option value="0">Sin manual relacionado</option>{% for manual in manuals %}<option value="{{ manual.id }}">{{ manual.title }}</option>{% endfor %}</select>
-      <select class="form-control" name="status"><option>borrador</option><option>publicado</option><option>desactivado</option></select>
-      <input class="form-control" name="external_url" placeholder="URL externa segura opcional">
+      <input aria-label="Nombre" title="Nombre" class="form-control" name="name" placeholder="Nombre" required>
+      <input aria-label="Versión" title="Versión" class="form-control" name="version" placeholder="Versión">
+      <input aria-label="Categoría" title="Categoría" class="form-control" name="category" placeholder="Categoría">
+      <input aria-label="Negocio dirigido" title="Negocio dirigido" class="form-control" name="target_business" placeholder="Negocio dirigido">
+      <input aria-label="Sistema operativo" title="Sistema operativo" class="form-control" name="operating_system" placeholder="Sistema operativo">
+      <input aria-label="Arquitectura" title="Arquitectura" class="form-control" name="architecture" placeholder="Arquitectura">
+      <input aria-label="Licencia" title="Licencia" class="form-control" name="license_type" placeholder="Licencia">
+      <input aria-label="Fecha de actualización" title="Fecha de actualización" class="form-control" type="date" name="updated_on">
+      <input aria-label="Descripción corta" title="Descripción corta" class="form-control" name="short_description" placeholder="Descripción corta" required>
+      <select aria-label="Manual relacionado" title="Manual relacionado" class="form-control" name="manual_id"><option value="0">Sin manual relacionado</option>{% for manual in manuals %}<option value="{{ manual.id }}">{{ manual.title }}</option>{% endfor %}</select>
+      <select aria-label="Estado" title="Estado" class="form-control" name="status"><option>borrador</option><option>publicado</option><option>desactivado</option></select>
+      <input aria-label="Enlace externo oficial" title="Enlace externo oficial" class="form-control" name="external_url" placeholder="URL externa segura opcional">
     </div>
-    <textarea class="form-control mt-2" name="description" placeholder="Descripción completa" required></textarea>
-    <textarea class="form-control mt-2" name="requirements" placeholder="Requisitos mínimos"></textarea>
+    <textarea aria-label="Descripción completa" title="Descripción completa" class="form-control mt-2" name="description" placeholder="Descripción completa" required></textarea>
+    <textarea aria-label="Requisitos mínimos" title="Requisitos mínimos" class="form-control mt-2" name="requirements" placeholder="Requisitos mínimos"></textarea>
     <div class="grid-3 mt-2">
-      <input class="form-control" type="file" name="program_file" accept=".exe,.msi,.zip">
-      <input class="form-control" type="file" name="image" accept=".jpg,.jpeg,.png,.webp">
+      <input aria-label="Instalador o ZIP" title="Instalador o ZIP" class="form-control" type="file" name="program_file" accept=".exe,.msi,.zip">
+      <input aria-label="Imagen" title="Imagen" class="form-control" type="file" name="image" accept=".jpg,.jpeg,.png,.webp">
       <label class="check"><input type="checkbox" name="is_featured"> Destacado</label>
       <label class="check"><input type="checkbox" name="is_active"> Activo público</label>
     </div>
-    <div class="form-actions"><button class="btn btn-primary">Crear programa</button></div>
+    <div class="form-actions"><button class="btn btn-primary">Crear producto</button></div>
   </form>
 </section>
 
@@ -37,68 +51,70 @@
   <form class="stacked-form" method="post" enctype="multipart/form-data">
     <input type="hidden" name="item_type" value="manual">
     <div class="grid-4">
-      <input class="form-control" name="title" placeholder="Título" required>
-      <input class="form-control" name="related_item" placeholder="Programa o servicio relacionado">
-      <input class="form-control" name="category" placeholder="Categoría">
-      <input class="form-control" name="version" placeholder="Versión">
-      <input class="form-control" type="date" name="updated_on">
-      <select class="form-control" name="status"><option>borrador</option><option>publicado</option><option>desactivado</option></select>
-      <input class="form-control" name="external_url" placeholder="URL externa segura opcional">
-      <input class="form-control" type="file" name="manual_file" accept=".pdf">
+      <input aria-label="Título" title="Título" class="form-control" name="title" placeholder="Título" required>
+      <input aria-label="Producto relacionado" title="Producto relacionado" class="form-control" name="related_item" placeholder="Programa o servicio relacionado">
+      <input aria-label="Categoría" title="Categoría" class="form-control" name="category" placeholder="Categoría">
+      <input aria-label="Versión" title="Versión" class="form-control" name="version" placeholder="Versión">
+      <input aria-label="Fecha de actualización" title="Fecha de actualización" class="form-control" type="date" name="updated_on">
+      <select aria-label="Estado" title="Estado" class="form-control" name="status"><option>borrador</option><option>publicado</option><option>desactivado</option></select>
+      <input aria-label="Enlace externo oficial" title="Enlace externo oficial" class="form-control" name="external_url" placeholder="URL externa segura opcional">
+      <input aria-label="Manual en PDF" title="Manual en PDF" class="form-control" type="file" name="manual_file" accept=".pdf">
     </div>
-    <textarea class="form-control mt-2" name="description" placeholder="Descripción" required></textarea>
+    <textarea aria-label="Descripción completa" title="Descripción completa" class="form-control mt-2" name="description" placeholder="Descripción" required></textarea>
     <label class="check mt-2"><input type="checkbox" name="is_active"> Activo público</label>
     <div class="form-actions"><button class="btn btn-primary">Crear manual</button></div>
   </form>
 </section>
 
 <section class="admin-card">
-  <h2>Programas</h2>
+  <h2>Productos</h2>
   {% for item in programs %}
-  <form class="edit-row" method="post" enctype="multipart/form-data" action="{{ url_for('update_program_download', item_id=item.id) }}">
-    <input class="form-control" name="name" value="{{ item.name }}" required>
-    <input class="form-control" name="version" value="{{ item.version }}">
-    <input class="form-control" name="category" value="{{ item.category }}">
-    <input class="form-control" name="target_business" value="{{ item.target_business or '' }}">
-    <input class="form-control" name="operating_system" value="{{ item.operating_system }}">
-    <input class="form-control" name="architecture" value="{{ item.architecture }}">
-    <input class="form-control" name="license_type" value="{{ item.license_type }}">
-    <input class="form-control" type="date" name="updated_on" value="{{ item.updated_on.isoformat() if item.updated_on else '' }}">
-    <input class="form-control" name="short_description" value="{{ item.short_description }}" required>
-    <select class="form-control" name="manual_id"><option value="0">Sin manual</option>{% for manual in manuals %}<option value="{{ manual.id }}" {% if item.manual_id == manual.id %}selected{% endif %}>{{ manual.title }}</option>{% endfor %}</select>
-    <select class="form-control" name="status"><option {% if item.status == 'borrador' %}selected{% endif %}>borrador</option><option {% if item.status == 'publicado' %}selected{% endif %}>publicado</option><option {% if item.status == 'desactivado' %}selected{% endif %}>desactivado</option></select>
-    <input class="form-control" name="external_url" value="{{ item.external_url or '' }}">
-    <textarea class="form-control" name="description" required>{{ item.description }}</textarea>
-    <textarea class="form-control" name="requirements">{{ item.requirements or '' }}</textarea>
-    <input class="form-control" type="file" name="program_file" accept=".exe,.msi,.zip">
-    <input class="form-control" type="file" name="image" accept=".jpg,.jpeg,.png,.webp">
+  <details class="edit-item"><summary>{{ item.name }} <span class="state">{{ item.status }}</span></summary><form class="edit-row" method="post" enctype="multipart/form-data" action="{{ url_for('update_program_download', item_id=item.id) }}">
+    <input aria-label="Nombre" title="Nombre" class="form-control" name="name" value="{{ item.name }}" required>
+    <input aria-label="Versión" title="Versión" class="form-control" name="version" value="{{ item.version }}">
+    <input aria-label="Categoría" title="Categoría" class="form-control" name="category" value="{{ item.category }}">
+    <input aria-label="Negocio dirigido" title="Negocio dirigido" class="form-control" name="target_business" value="{{ item.target_business or '' }}">
+    <input aria-label="Sistema operativo" title="Sistema operativo" class="form-control" name="operating_system" value="{{ item.operating_system }}">
+    <input aria-label="Arquitectura" title="Arquitectura" class="form-control" name="architecture" value="{{ item.architecture }}">
+    <input aria-label="Licencia" title="Licencia" class="form-control" name="license_type" value="{{ item.license_type }}">
+    <input aria-label="Fecha de actualización" title="Fecha de actualización" class="form-control" type="date" name="updated_on" value="{{ item.updated_on.isoformat() if item.updated_on else '' }}">
+    <input aria-label="Descripción corta" title="Descripción corta" class="form-control" name="short_description" value="{{ item.short_description }}" required>
+    <select aria-label="Manual relacionado" title="Manual relacionado" class="form-control" name="manual_id"><option value="0">Sin manual</option>{% for manual in manuals %}<option value="{{ manual.id }}" {% if item.manual_id == manual.id %}selected{% endif %}>{{ manual.title }}</option>{% endfor %}</select>
+    <select aria-label="Estado" title="Estado" class="form-control" name="status"><option {% if item.status == 'borrador' %}selected{% endif %}>borrador</option><option {% if item.status == 'publicado' %}selected{% endif %}>publicado</option><option {% if item.status == 'desactivado' %}selected{% endif %}>desactivado</option></select>
+    <input aria-label="Enlace externo oficial" title="Enlace externo oficial" class="form-control" name="external_url" value="{{ item.external_url or '' }}">
+    <textarea aria-label="Descripción completa" title="Descripción completa" class="form-control" name="description" required>{{ item.description }}</textarea>
+    <textarea aria-label="Requisitos mínimos" title="Requisitos mínimos" class="form-control" name="requirements">{{ item.requirements or '' }}</textarea>
+    <input aria-label="Instalador o ZIP" title="Instalador o ZIP" class="form-control" type="file" name="program_file" accept=".exe,.msi,.zip">
+    <input aria-label="Imagen" title="Imagen" class="form-control" type="file" name="image" accept=".jpg,.jpeg,.png,.webp">
     <label class="check"><input type="checkbox" name="is_featured" {% if item.is_featured %}checked{% endif %}> Destacado</label>
     <label class="check"><input type="checkbox" name="is_active" {% if item.is_active %}checked{% endif %}> Activo</label>
     <small>SHA-256: {{ item.sha256 or 'Pendiente' }} · Descargas: {{ item.download_count }}</small>
     <button class="btn btn-primary">Guardar</button>
     <button class="btn btn-outline-danger" formaction="{{ url_for('delete_download_item', item_type='programs', item_id=item.id) }}">Desactivar</button>
-  </form>
-  {% else %}<p>No hay programas.</p>{% endfor %}
+  </form></details>
+  {% else %}<p>No hay productos.</p>{% endfor %}
 </section>
 
 <section class="admin-card">
   <h2>Manuales</h2>
   {% for item in manuals %}
-  <form class="edit-row" method="post" enctype="multipart/form-data" action="{{ url_for('update_manual_download', item_id=item.id) }}">
-    <input class="form-control" name="title" value="{{ item.title }}" required>
-    <input class="form-control" name="related_item" value="{{ item.related_item or '' }}">
-    <input class="form-control" name="category" value="{{ item.category }}">
-    <input class="form-control" name="version" value="{{ item.version }}">
-    <input class="form-control" type="date" name="updated_on" value="{{ item.updated_on.isoformat() if item.updated_on else '' }}">
-    <select class="form-control" name="status"><option {% if item.status == 'borrador' %}selected{% endif %}>borrador</option><option {% if item.status == 'publicado' %}selected{% endif %}>publicado</option><option {% if item.status == 'desactivado' %}selected{% endif %}>desactivado</option></select>
-    <input class="form-control" name="external_url" value="{{ item.external_url or '' }}">
-    <input class="form-control" type="file" name="manual_file" accept=".pdf">
-    <textarea class="form-control" name="description" required>{{ item.description }}</textarea>
+  <details class="edit-item"><summary>{{ item.title }} <span class="state">{{ item.status }}</span></summary><form class="edit-row" method="post" enctype="multipart/form-data" action="{{ url_for('update_manual_download', item_id=item.id) }}">
+    <input aria-label="Título" title="Título" class="form-control" name="title" value="{{ item.title }}" required>
+    <input aria-label="Producto relacionado" title="Producto relacionado" class="form-control" name="related_item" value="{{ item.related_item or '' }}">
+    <input aria-label="Categoría" title="Categoría" class="form-control" name="category" value="{{ item.category }}">
+    <input aria-label="Versión" title="Versión" class="form-control" name="version" value="{{ item.version }}">
+    <input aria-label="Fecha de actualización" title="Fecha de actualización" class="form-control" type="date" name="updated_on" value="{{ item.updated_on.isoformat() if item.updated_on else '' }}">
+    <select aria-label="Estado" title="Estado" class="form-control" name="status"><option {% if item.status == 'borrador' %}selected{% endif %}>borrador</option><option {% if item.status == 'publicado' %}selected{% endif %}>publicado</option><option {% if item.status == 'desactivado' %}selected{% endif %}>desactivado</option></select>
+    <input aria-label="Enlace externo oficial" title="Enlace externo oficial" class="form-control" name="external_url" value="{{ item.external_url or '' }}">
+    <input aria-label="Manual en PDF" title="Manual en PDF" class="form-control" type="file" name="manual_file" accept=".pdf">
+    <textarea aria-label="Descripción completa" title="Descripción completa" class="form-control" name="description" required>{{ item.description }}</textarea>
     <label class="check"><input type="checkbox" name="is_active" {% if item.is_active %}checked{% endif %}> Activo</label>
     <small>SHA-256: {{ item.sha256 or 'Pendiente' }} · Descargas: {{ item.download_count }}</small>
     <button class="btn btn-primary">Guardar</button>
     <button class="btn btn-outline-danger" formaction="{{ url_for('delete_download_item', item_type='manuals', item_id=item.id) }}">Desactivar</button>
-  </form>
+  </form></details>
   {% else %}<p>No hay manuales.</p>{% endfor %}
 </section>
+
+<script src="{{ url_for('static', filename='js/release-upload.js') }}" defer></script>
 {% endblock %}

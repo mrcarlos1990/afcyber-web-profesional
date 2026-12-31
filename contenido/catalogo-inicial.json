@@ -1,0 +1,61 @@
+{
+  "manuals": [
+    {"slug": "manual-multinegocios-pos", "title": "Manual de usuario de MultiNegocios POS", "file": "multinegocios-manual-de-usuario.pdf", "version": "1.2.0", "updated_on": "2026-12-29", "category": "Manual de usuario", "related_item": "AFCyber MultiNegocios POS", "description": "Ventas, cobros, inventario, cierre de caja, reportes y respaldos explicados paso a paso."},
+    {"slug": "manual-facturacion-inventario", "title": "Manual de usuario de Facturación & Inventario", "file": "facturacion-manual-de-usuario.pdf", "version": "1.0.0", "updated_on": "2026-11-29", "category": "Manual de usuario", "related_item": "AFCyber Facturación & Inventario Enterprise", "description": "Primeros pasos y operación diaria de la aplicación para Android."},
+    {"slug": "instalacion-facturacion-inventario", "title": "Guía de instalación de Facturación & Inventario", "file": "facturacion-guia-de-instalacion.pdf", "version": "1.0.0", "updated_on": "2026-11-29", "category": "Instalación", "related_item": "AFCyber Facturación & Inventario Enterprise", "description": "Cómo instalar, actualizar y activar la aplicación en el teléfono o la tableta."},
+    {"slug": "guia-rapida-cmms", "title": "Guía rápida de CMMS Empresarial", "file": "cmms-guia-rapida.pdf", "version": "2.1.0", "updated_on": "2026-12-30", "category": "Guía rápida", "related_item": "AFCyber CMMS Empresarial", "description": "Instalación, primera entrada, atención de una avería y firmas de la orden de trabajo."}
+  ],
+  "products": [
+    {
+      "slug": "multinegocios", "name": "AFCyber MultiNegocios POS", "featured": true, "status": "DISPONIBLE",
+      "short_description": "Punto de venta para Windows con cobros, inventario, caja y reportes.",
+      "description": "MultiNegocios lleva las ventas de un comercio desde el mostrador: buscas o escaneas el producto, cobras y entregas el comprobante. El inventario, los clientes y la caja se actualizan con cada venta.\n\nFunciona en la computadora del negocio y cada persona entra con su propio usuario.",
+      "category": "Ventas y gestión comercial", "target_business": "tiendas, colmados, ferreterías y comercios con mostrador", "operating_system": "Windows", "architecture": "64 bits",
+      "license_type": "Licencia comercial por activación", "requirements": "Windows 10 de 64 bits o posterior\n4 GB de memoria\n2 GB libres en disco\nPantalla de 1366 × 768 o mayor",
+      "features": ["Ventas con lector de códigos de barras y búsqueda rápida", "Cobro en efectivo, tarjeta, transferencia, crédito o mixto", "Inventario, compras, proveedores y kardex", "Apertura y cierre de caja por turno", "Clientes y cuentas por cobrar", "Etiquetas, balanzas e impresión de tickets", "Usuarios con permisos y copias de seguridad"],
+      "keywords": ["ventas", "punto de venta", "pos", "tienda", "colmado", "ferreteria", "facturacion", "inventario", "caja"],
+      "faqs": [{"question": "¿Incluye factura electrónica con valor fiscal?", "answer": "No. El módulo de factura electrónica de la versión 1.2.0 es solo para pruebas y no tiene valor fiscal."}],
+      "manuals": ["manual-multinegocios-pos"],
+      "images": [["multinegocios-facturacion.webp", "Facturación", "Pantalla de facturación con productos y la venta actual"], ["multinegocios-inicio.webp", "Resumen del día", "Resumen de ventas, caja y existencias de MultiNegocios"], ["multinegocios-cobros.webp", "Cobros", "Pantalla de cobro con teclado numérico y resumen de venta"], ["multinegocios-inventario.webp", "Inventario", "Lista de productos con precio y existencia"], ["multinegocios-caja.webp", "Caja", "Estado de la caja con ventas por método de pago"], ["multinegocios-reportes.webp", "Reportes", "Reportes de ventas por cajero, cliente y método de pago"]],
+      "releases": [{"platform_code": "windows", "architecture": "x64", "platform": "Windows 64 bits", "version": "1.2.0", "published_on": "2026-12-29", "tag": "multinegocios-1.2.0-windows-x64", "file": "AFCyber-MultiNegocios-POS-1.2.0-Windows-x64.exe", "sha256": "1979fadaf8aaef08b063dab243683087fd64e35e5bc474848ce3e3c26fcc057f", "size": 92147810, "min_os": "Windows 10 de 64 bits", "signature_status": "sin_firma", "notes": "Licencias con firma digital y activación desde archivo.\nBalanzas USB HID, además de las de puerto COM.\nEtiquetas de balanza con peso o importe.\nEl kardex muestra el número de factura en ventas y anulaciones.\nCorrección: escanear mientras Facturación terminaba de cargar podía perder dígitos."}]
+    },
+    {
+      "slug": "facturacion-inventario", "name": "AFCyber Facturación & Inventario Enterprise", "featured": true, "status": "DISPONIBLE",
+      "short_description": "Vende, factura y controla el inventario desde un teléfono o tableta Android.",
+      "description": "Lleva las ventas y el inventario del negocio en el teléfono. Escaneas con la cámara, cobras, imprimes o compartes el comprobante y sigues las existencias en el mismo lugar.\n\nTrabaja sin conexión a internet: la información se guarda en tu equipo, por eso conviene crear respaldos con frecuencia.",
+      "category": "Ventas e inventario", "target_business": "pequeños negocios y vendedores que trabajan desde el teléfono", "operating_system": "Android", "architecture": "Universal",
+      "license_type": "Licencia comercial por equipo", "requirements": "Android 7.0 o posterior\n3 GB de memoria recomendados\n300 MB libres\nCámara para escanear códigos (opcional)\nImpresora térmica ESC/POS por Bluetooth, red o USB (opcional)",
+      "features": ["Ventas y cotizaciones con comprobante en PDF", "Lector de códigos con la cámara", "Inventario con lotes y vencimientos", "Clientes, proveedores y cuentas por cobrar y pagar", "Caja con apertura, arqueos y cierre", "Impresión térmica por Bluetooth, red o USB", "Funciona sin internet"],
+      "keywords": ["facturacion", "inventario", "movil", "telefono", "ventas", "cotizaciones", "android"],
+      "faqs": [{"question": "¿Está certificado por la DGII?", "answer": "No. Los comprobantes de la aplicación no sustituyen los procedimientos fiscales ante la DGII."}, {"question": "¿Necesita internet?", "answer": "No la necesita para vender ni para activar la licencia. Guarda respaldos fuera del equipo para proteger tus datos."}],
+      "manuals": ["manual-facturacion-inventario", "instalacion-facturacion-inventario"],
+      "images": [["facturacion-inicio.webp", "Inicio", "Pantalla de inicio de la aplicación con ventas del día"], ["facturacion-mas.webp", "Módulos", "Menú con cotizaciones, conteo físico, lotes y reportes"], ["facturacion-formulario.webp", "Nuevo producto", "Formulario para registrar un producto con código de barras"], ["facturacion-ventas.webp", "Ventas", "Pantalla de ventas y facturas con filtros por fecha"], ["facturacion-inventario.webp", "Inventario", "Pantalla de inventario con búsqueda y escáner"]],
+      "releases": [{"platform_code": "android", "architecture": "universal", "platform": "Android", "version": "1.0.1", "published_on": "2026-11-29", "tag": "facturacion-inventario-1.0.1-android-universal", "file": "AFCyber-Facturacion-Inventario-Enterprise-1.0.1-Android.apk", "sha256": "949d723adf5691467d56af4c79c0c77e45335ba6d8a644f34c7f9a20a4072f52", "size": 103398413, "min_os": "Android 7.0", "version_code": 2, "package_id": "com.afcybersolutions.facturacioninventario", "signature_status": "verificada", "signer_sha256": "a0861a38bfa5e1434123ce755cc3f40650ee5b9d1bf88b70933e5daecb94fa04", "notes": "Corrección: abrir la cámara ya no bloquea la sesión ni borra los datos del formulario."}]
+    },
+    {
+      "slug": "cmms-empresarial", "name": "AFCyber CMMS Empresarial", "featured": true, "status": "DISPONIBLE",
+      "short_description": "Órdenes de trabajo, equipos y mantenimiento preventivo desde Windows.",
+      "description": "Registra los equipos de la empresa, asigna averías a los técnicos y conserva el historial de cada trabajo: tiempo, repuestos, fotos, costo y firmas.\n\nIncluye un modo de demostración para conocerlo antes de activar la licencia.",
+      "category": "Mantenimiento empresarial", "target_business": "empresas, talleres y equipos de mantenimiento", "operating_system": "Windows", "architecture": "64 bits",
+      "license_type": "Licencia comercial con modo de demostración", "requirements": "Windows 10 de 64 bits o posterior\nRed Wi-Fi local para conectar teléfonos de técnicos (opcional)",
+      "features": ["Órdenes de trabajo con tareas, tiempo y repuestos", "Historial y costo por equipo", "Mantenimiento preventivo y calendario", "Inventario de repuestos y proveedores", "Firma del técnico y del cliente", "Respaldos desde Administración"],
+      "keywords": ["mantenimiento", "ordenes de trabajo", "activos", "equipos", "averias", "taller", "cmms"],
+      "faqs": [{"question": "¿Hay una aplicación para los técnicos?", "answer": "Sí, para Android 8 o posterior. AFCyber la entrega por separado a cada cliente."}],
+      "manuals": ["guia-rapida-cmms"],
+      "images": [["cmms-orden.webp", "Orden de trabajo", "Orden de trabajo cerrada con la firma del cliente"], ["cmms-tecnico.webp", "Trabajo del técnico", "Vista móvil con las órdenes asignadas al técnico"], ["cmms-firma.webp", "Firma en el teléfono", "Orden con la firma tomada desde el teléfono"]],
+      "releases": [{"platform_code": "windows", "architecture": "x64", "platform": "Windows 64 bits", "version": "2.1.0", "published_on": "2026-12-30", "tag": "cmms-empresarial-2.1.0-windows-x64", "file": "AFCyber-CMMS-Empresarial-2.1.0-Windows-x64.exe", "sha256": "748beefb1daef94f027dd6668e01b382b8b4da33f623d08afa060e1dc1f91f02", "size": 25162596, "min_os": "Windows 10 de 64 bits", "signature_status": "sin_firma", "notes": "Firma del técnico y del cliente en la orden de trabajo.\nAcceso de técnicos desde teléfonos de la misma red."}]
+    },
+    {
+      "slug": "prestamos-enterprise", "name": "AFCyber Préstamos Enterprise", "featured": false, "status": "NO_CONFIRMADO",
+      "short_description": "Clientes, préstamos, cuotas y cobros desde un teléfono Android.",
+      "description": "Organiza la cartera de préstamos: quién debe, cuánto vence y qué se cobró hoy. Registra pagos, calcula la mora y entrega el recibo en PDF.",
+      "category": "Préstamos y cobros", "target_business": "prestamistas, financieras pequeñas y cobradores", "operating_system": "Android", "architecture": "Universal",
+      "license_type": "Licencia comercial por activación", "requirements": "Teléfono o tableta Android. Te confirmamos la versión compatible al solicitarlo.",
+      "features": ["Clientes y préstamos; cobros y pagos", "Intereses y mora; caja", "Recibos PDF para compartir", "Reportes y auditoría", "Importación/exportación"],
+      "keywords": ["prestamos", "prestar dinero", "cobros", "prestamista", "intereses", "mora"],
+      "faqs": [], "manuals": [],
+      "images": [["prestamos-inicio.webp", "Inicio", "Resumen de la cartera con saldo, cobros y mora"], ["prestamos-cobros.webp", "Cobros", "Pantalla de cobros con cuotas pendientes"], ["prestamos-clientes.webp", "Clientes", "Lista de clientes con saldo pendiente"], ["prestamos-prestamos.webp", "Préstamos", "Lista de préstamos con vencimiento y saldo"], ["prestamos-reportes.webp", "Reportes", "Reporte general de cobros y mora"]],
+      "releases": []
+    }
+  ]
+}

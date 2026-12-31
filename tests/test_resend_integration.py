@@ -75,7 +75,7 @@ class ResendIntegrationTests(unittest.TestCase):
             })
 
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(len(requests), 1)
+        self.assertEqual(len(requests), 2)
         request, timeout = requests[0]
         self.assertEqual(request.full_url, "https://api.resend.com/emails")
         self.assertEqual(request.get_header("Authorization"), "Bearer re_test_only")
@@ -87,7 +87,8 @@ class ResendIntegrationTests(unittest.TestCase):
         smtp.assert_not_called()
         with self.app.app_context():
             self.assertEqual(ContactMessage.query.count(), 1)
-            delivery = EmailDelivery.query.one()
+            self.assertEqual(EmailDelivery.query.count(), 2)
+            delivery = EmailDelivery.query.filter_by(email_type="quotation_administrador").one()
             self.assertEqual(delivery.provider, "resend")
             self.assertEqual(delivery.status, "aceptado")
             self.assertEqual(delivery.provider_message_id, "resend-main-contact")
