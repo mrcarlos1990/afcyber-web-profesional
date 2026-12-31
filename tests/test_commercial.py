@@ -47,7 +47,7 @@ class CommercialTests(unittest.TestCase):
             self.assertEqual(self.client.get(path).status_code,200)
         home=self.client.get('/').get_data(as_text=True)
         self.assertNotIn('>Portafolio</a>',home)
-        self.assertIn('Software y tecnología para impulsar tu negocio',home)
+        self.assertIn('Software para vender, cobrar y administrar tu negocio',home)
         self.assertIn('CMMS Empresarial',home)
 
     def test_authorized_product_functions(self):

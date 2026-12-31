@@ -16,7 +16,7 @@ class PublicArchitectureTests(unittest.TestCase):
 
     def test_home_uses_flask_layout_and_shared_components(self):
         html = self.client.get('/').get_data(as_text=True)
-        for file in ['platform.css', 'home.css', 'corporate.css', 'platform.js']:
+        for file in ['site.css', 'assistant.css', 'platform.js']:
             self.assertIn(file, html)
         self.assertNotIn('js/main.js', html)
         self.assertNotIn('min-vh-100', html)
@@ -49,9 +49,12 @@ class PublicArchitectureTests(unittest.TestCase):
         self.assertLessEqual(home.count('class="accordion-item"'), 3)
         self.assertGreaterEqual(full.count('class="accordion-item"'), home.count('class="accordion-item"'))
 
-    def test_render_runs_migrations_before_gunicorn(self):
+    def test_render_startup_is_independent_of_explicit_migrations(self):
         for file in ['render.yaml', 'Procfile']:
-            self.assertIn('flask db upgrade && gunicorn app:app', (ROOT/file).read_text(encoding='utf-8'))
+            config = (ROOT/file).read_text(encoding='utf-8')
+            self.assertIn('gunicorn app:app', config)
+            self.assertNotIn('flask db upgrade &&', config)
+        self.assertIn('healthCheckPath: /health', (ROOT/'render.yaml').read_text(encoding='utf-8'))
 
     def test_production_password_guard_is_preserved(self):
         with patch.dict('os.environ', {'FLASK_DEBUG':'0', 'ADMIN_PASSWORD':''}):

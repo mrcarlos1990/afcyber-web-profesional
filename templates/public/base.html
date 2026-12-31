@@ -1,70 +1,45 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="no-js">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% set og_picture = settings.og_image|asset if settings.og_image else url_for('static', filename='img/og-afcyber-software.jpg') %}
+  {% if og_picture.startswith('/') %}{% set og_picture = public_base_url.rstrip('/') ~ og_picture %}{% endif %}
   <title>{{ page_title|default(settings.meta_title, true) }}</title>
   <meta name="description" content="{{ page_description|default(settings.meta_description, true) }}">
-  <meta name="keywords" content="{{ settings.meta_keywords }}">
-  <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="{{ settings.background_color }}">
+  <meta name="robots" content="{{ page_robots|default('index, follow', true) }}">
+  <meta name="theme-color" content="#050B12">
   {% if settings.google_search_console %}<meta name="google-site-verification" content="{{ settings.google_search_console }}">{% endif %}
-  <link rel="canonical" href="{{ page_canonical|default(request.base_url, true) }}">
+  <link rel="canonical" href="{{ page_canonical|default(public_base_url ~ request.path, true) }}">
   <meta property="og:title" content="{{ page_title|default(settings.meta_title, true) }}">
   <meta property="og:description" content="{{ page_description|default(settings.meta_description, true) }}">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="{{ page_canonical|default(request.base_url, true) }}">
+  <meta property="og:locale" content="es_DO">
+  <meta property="og:url" content="{{ page_canonical|default(public_base_url ~ request.path, true) }}">
   <meta property="og:site_name" content="{{ settings.company_name }}">
-  {% if settings.og_image %}<meta property="og:image" content="{{ settings.og_image|asset }}">{% endif %}
+  <meta property="og:image" content="{{ og_picture }}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{{ page_title|default(settings.meta_title, true) }}">
-  <meta name="twitter:description" content="{{ page_description|default(settings.meta_description, true) }}">
-  {% if settings.og_image %}<meta name="twitter:image" content="{{ settings.og_image|asset }}">{% endif %}
-  {% if settings.favicon %}<link rel="icon" href="{{ settings.favicon|asset }}">{% else %}<link rel="icon" href="{{ url_for('static', filename='img/og-afcyber.svg') }}" type="image/svg+xml">{% endif %}
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
-  <link href="{{ url_for('static', filename='css/platform.css') }}" rel="stylesheet">
-  <link href="{{ url_for('static', filename='css/home.css') }}" rel="stylesheet">
-  <link href="{{ url_for('static', filename='css/corporate.css') }}" rel="stylesheet">
-  <link href="{{ url_for('static', filename='css/corporate-images.css') }}" rel="stylesheet">
-  <link href="{{ url_for('static', filename='css/commercial.css') }}" rel="stylesheet">
-  <link href="{{ url_for('static', filename='css/assistant.css') }}" rel="stylesheet">
-  <style>
-    :root {
-      --primary: {{ settings.primary_color }};
-      --secondary: {{ settings.secondary_color }};
-      --page-bg: {{ settings.background_color }};
-      --button: {{ settings.button_color }};
-      --text: {{ settings.text_color }};
-    }
-  </style>
+  <link rel="icon" href="{{ settings.favicon|asset if settings.favicon else url_for('static', filename='img/og-afcyber.svg') }}"{% if not settings.favicon %} type="image/svg+xml"{% endif %}>
+  <link href="{{ url_for('static', filename='css/assistant.css', v=asset_version) }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/site.css', v=asset_version) }}" rel="stylesheet">
+  {# Un color elegido en Configuración sustituye al azul de los botones. #}
+  {% if settings.button_color and settings.button_color|lower not in ['#1777ff', '#007bff', '#0d6efd'] %}<style nonce="{{ csp_nonce }}">:root{--action:{{ settings.button_color }}}</style>{% endif %}
   {% if settings.google_analytics_id %}
   <script async src="https://www.googletagmanager.com/gtag/js?id={{ settings.google_analytics_id }}"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','{{ settings.google_analytics_id }}');</script>
+  <script nonce="{{ csp_nonce }}">window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','{{ settings.google_analytics_id }}');</script>
   {% endif %}
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "LocalBusiness",
-      "name": {{ settings.company_name|tojson }},
-      "description": {{ settings.meta_description|tojson }},
-      "email": {{ corporate.contacts[0].email|tojson }},
-      "telephone": {{ settings.phone|tojson }},
-      "address": {{ settings.address|tojson }},
-      "url": {{ (request.url_root.rstrip('/') ~ '/')|tojson }}
-    }
-  </script>
+  <script type="application/ld+json" nonce="{{ csp_nonce }}">{{ {"@context": "https://schema.org", "@type": "ProfessionalService", "name": settings.company_name, "description": settings.meta_description, "email": corporate.contacts[0].email, "telephone": settings.phone, "address": settings.address, "url": public_base_url.rstrip('/') ~ '/', "logo": public_base_url.rstrip('/') ~ url_for('static', filename='img/brand-readable.webp')}|tojson }}</script>
 </head>
-<body class="compact-site {% if settings.dark_mode %}dark-site{% endif %}">
+<body class="compact-site" data-theme="light">
+  <script nonce="{{ csp_nonce }}">try{if(localStorage.getItem("afcyber-theme")==="dark")document.body.dataset.theme="dark"}catch(e){}</script>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   {% block content %}{% endblock %}
   {% include "public/partials/assistant-widget.html" %}
-  <script>
+  <script nonce="{{ csp_nonce }}">
     window.AFCYBER = {
       whatsapp: "{{ settings.whatsapp }}",
-      csrf: "{{ csrf_token }}"
+      csrf: "{{ csrf_token }}",
+      icons: "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     };
     document.querySelectorAll('form[method="post"], form[method="POST"]').forEach((form) => {
       if (!form.querySelector('input[name="_csrf_token"]')) {
@@ -76,8 +51,8 @@
       }
     });
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="{{ url_for('static', filename='js/platform.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/assistant.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/platform.js', v=asset_version) }}" defer></script>
+  <script src="{{ url_for('static', filename='js/enterprise.js', v=asset_version) }}" defer></script>
+  <script src="{{ url_for('static', filename='js/assistant.js', v=asset_version) }}" defer></script>
 </body>
 </html>

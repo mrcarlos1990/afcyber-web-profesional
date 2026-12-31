@@ -2,15 +2,15 @@
 
 <main id="contenido" class="catalog-main">
 <div class="container">
-<a href="{{ url_for('index') }}" class="back-link">← Volver al inicio</a>
+<a href="{{ url_for('index') }}" class="back-link">Volver al inicio</a>
 <h1>{{ catalog_title }}</h1></div>{% if catalog == "services" %}<section id="servicios" class="section section-deep">
   <div class="container">
-    <div class="section-head text-center reveal"><span class="section-kicker">Servicios</span>
+    <div class="section-head text-center"><span class="section-kicker">Servicios</span>
 <h2>Soluciones profesionales listas para impulsar tu empresa.</h2><p>Imágenes conceptuales de nuestros servicios · Ilustraciones corporativas.</p></div>
     <div class="row g-4">
       {% set visuals = namespace(used=[]) %}
       {% for service in services %}
-      <div class="col-md-6 col-xl-4 reveal">
+      <div class="col-md-6 col-xl-4">
         <article class="service-card">
           {% set rendered_image = service_image(service)|string %}
           {% if rendered_image not in visuals.used %}{{ rendered_image|safe }}{% set visuals.used = visuals.used + [rendered_image] %}{% else %}<i class="{{ service.icon }}" aria-hidden="true"></i>{% endif %}
@@ -27,11 +27,11 @@
 </section>
 {% endif %}{% if catalog == "services" %}<section id="planes" class="section">
   <div class="container">
-    <div class="section-head text-center reveal"><span class="section-kicker">Planes y precios</span>
+    <div class="section-head text-center"><span class="section-kicker">Planes y precios</span>
 <h2>Paquetes flexibles para iniciar o escalar.</h2></div>
     <div class="row g-4">
       {% for plan in plans %}
-      <div class="col-lg-4 reveal">
+      <div class="col-lg-4">
         <article class="plan-card {% if plan.is_featured %}featured{% endif %}">
           <span>{{ "Destacado" if plan.is_featured else "Plan" }}</span>
           <h3>{{ plan.name }}</h3>
@@ -48,11 +48,11 @@
 </section>
 {% endif %}{% if catalog == "portfolio" %}<section id="portafolio" class="section section-deep">
   <div class="container">
-    <div class="section-head text-center reveal"><span class="section-kicker">Portafolio</span>
+    <div class="section-head text-center"><span class="section-kicker">Portafolio</span>
 <h2>Proyectos con enfoque visual, funcional y empresarial.</h2></div>
     <div class="portfolio-grid">
       {% for project in projects %}
-      <article class="project-card reveal" id="project-{{ project.id }}">
+      <article class="project-card" id="project-{{ project.id }}">
         {% include "public/partials/project-image.html" %}
         <div><span>{{ project.category }}</span>
 <h3>{{ project.name }}</h3>

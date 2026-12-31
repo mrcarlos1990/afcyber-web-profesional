@@ -1,0 +1,9 @@
+{% macro shot(image, sizes, eager=false, later=false) -%}
+{% set src = image_source(image) %}{% set static = image.provider == 'static' %}{% set small = src|replace('.webp', '-m.webp') %}{% set widths = src ~ ' ' ~ image.width ~ 'w, ' ~ small ~ ' ' ~ (720 if image.width > image.height else 360) ~ 'w' %}
+<img {% if later %}src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="{{ src }}"{% if static %} data-srcset="{{ widths }}"{% endif %}{% else %}src="{{ src }}"{% if static %} srcset="{{ widths }}"{% endif %}{% endif %} sizes="{{ sizes }}" width="{{ image.width }}" height="{{ image.height }}" alt="{{ image.alt }}" decoding="async"{% if eager %} fetchpriority="high"{% elif not later %} loading="lazy"{% endif %}>
+{%- endmacro %}
+{% macro screens(images, eager=false, later=false, wide='(max-width: 991px) 88vw, 600px') -%}
+{% set desktop = images|selectattr('landscape')|map(attribute='record')|list %}{% set phone = images|rejectattr('landscape')|map(attribute='record')|list %}
+{% if desktop %}<div class="screens"{% if not phone %} data-single{% endif %}><div class="frame-desktop">{{ shot(desktop[0], wide, eager, later) }}</div>{% if phone %}<div class="frame-phone">{{ shot(phone[0], '160px', false, later) }}</div>{% endif %}</div>
+{% elif phone %}<div class="screens phones">{% for image in phone[:2] %}<div class="frame-phone">{{ shot(image, '225px', eager and loop.first, later) }}</div>{% endfor %}</div>{% endif %}
+{%- endmacro %}

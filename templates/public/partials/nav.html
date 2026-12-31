@@ -1,1 +1,25 @@
-{% include "public/partials/corporate-nav.html" %}
+{% if static_site %}{% include "public/partials/corporate-nav.html" %}{% else %}
+<nav class="site-nav" id="mainNav" aria-label="Navegación principal">
+  <div class="container">
+    <a class="site-brand" href="{{ url_for('index') }}" aria-label="AFCyber Solutions, inicio">
+      <img src="{{ settings.logo|asset if settings.logo else url_for('static', filename='img/brand-transparent.webp') }}" alt="" width="534" height="372"><span>{{ corporate.name }}</span>
+    </a>
+    <div class="site-menu" id="menu">
+      {% for label, target in [('Productos', url_for('enterprise.suite')), ('Servicios', url_for('public_catalog', catalog='services')), ('Empresa', url_for('public_catalog', catalog='about')), ('Soporte', url_for('enterprise_support.support'))] %}
+      <a href="{{ target }}" {% if request.path == target %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+      <div class="enterprise-menu"><details><summary>Más</summary><div class="enterprise-mega">
+        <a href="{{ url_for('contact_page') }}">Contacto</a>
+        <a href="{{ url_for('quotes.form') }}">Solicitar cotización</a>
+        {% if public_portfolio_available %}<a href="{{ url_for('public_catalog', catalog='portfolio') }}">Proyectos</a>{% endif %}
+        <a href="{{ url_for('enterprise.documentation') }}">Manuales</a>
+        <a href="{{ url_for('faq_page') }}">Preguntas frecuentes</a>
+        <a href="{{ url_for('enterprise.legal') }}">Información legal</a>
+        <div class="theme-row"><button type="button" class="enterprise-theme" aria-label="Cambiar a modo oscuro" aria-pressed="false" hidden>Modo oscuro</button></div>
+      </div></details></div>
+    </div>
+    <a class="btn btn-download nav-download" href="{{ url_for('downloads') }}">Descargas</a>
+    <button class="nav-toggle" type="button" aria-controls="menu" aria-expanded="false" aria-label="Abrir menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</nav>
+{% endif %}

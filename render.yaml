@@ -1,7 +1,8 @@
 services:
   - type: web
     name: afcyber-solutions-platform
-    env: python
+    runtime: python
+    healthCheckPath: /health
     buildCommand: pip install -r requirements.txt
     startCommand: flask db upgrade && gunicorn app:app
     disk:
@@ -66,4 +67,4 @@ services:
       - key: SUPPORT_RECIPIENT
         value: soporte@afcybersolutions.com.do
       - key: QUOTATION_RECIPIENT
-        value: info@afcybersolutions.com.do
+        value: cotizaciones@afcybersolutions.com.do

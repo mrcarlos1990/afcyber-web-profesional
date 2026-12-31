@@ -1,175 +1,85 @@
 {% extends "public/base.html" %}
 {% from 'public/partials/corporate-images.html' import image %}
+{% from 'public/partials/screens.html' import screens %}
 {% block content %}
 {% include "public/partials/nav.html" %}
-
-
-<header id="inicio" class="hero-cyber corporate-hero">
-
-  <div class="container position-relative">
-    <div class="row hero-row align-items-center g-5">
-      <div class="col-lg-6 reveal">
-        <span class="eyebrow"><i class="fa-solid fa-shield-halved"></i>{{ settings.slogan }}</span>
-        <h1>Software y tecnología para impulsar tu negocio</h1>
-
-        <p>Desarrollamos sistemas empresariales, páginas web y soluciones de seguridad, redes y soporte técnico en San Cristóbal, República Dominicana.</p>
-        <div class="hero-actions">
-<a class="btn btn-cyber" href="#contacto">Solicitar cotización</a>
-<a class="btn btn-glass" href="#soluciones">Ver soluciones →</a></div>
-      </div>
-      <div class="col-lg-6 hero-visual">
-        {{ image('hero-afcyber', 'Ilustración conceptual de infraestructura tecnológica y ciberseguridad', width=1672, height=941, sizes='(max-width: 991px) calc(100vw - 32px), 540px', eager=true) }}
-        <span class="visual-caption">Tecnología, seguridad y conexión · Ilustración corporativa</span>
-      </div>
+{% set stage = products|selectattr('screens')|list %}
+<header id="inicio" class="hero tone-dark">
+  <svg class="hero-circuit" viewBox="0 0 1440 700" preserveAspectRatio="xMaxYMin slice" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1440 90h-210l-54 54H890M1440 164h-150l-90 90h-74M1440 610h-250l-60-60H870l-46-46M560 700v-90l60-60h140M1440 520h-120l-40-40h-90M0 640h210l52-52h150"/><g fill="currentColor" stroke="none"><circle cx="890" cy="144" r="4"/><circle cx="1176" cy="254" r="4"/><circle cx="824" cy="504" r="4"/><circle cx="760" cy="550" r="4"/><circle cx="1190" cy="480" r="4"/><circle cx="412" cy="588" r="4"/></g></svg>
+  <div class="container hero-grid">
+    <div>
+      <h1>{{ texto('inicio.titulo') }}</h1>
+      <p class="hero-lead">{{ texto('inicio.apoyo') }}</p>
+      <div class="hero-actions"><a class="btn btn-download" href="{{ url_for('downloads') }}">{{ texto('inicio.boton_descargas') }}</a><a class="btn btn-glass" href="{{ url_for('quotes.form') }}">{{ texto('inicio.boton_cotizar') }}</a></div>
     </div>
+    {% if stage %}
+    <div data-showcase>
+      <div class="show-stage">
+        {% for product in stage[:4] %}<div class="show-panel{% if loop.first %} is-on{% endif %}" id="muestra-{{ loop.index }}" role="tabpanel" aria-labelledby="pestana-{{ loop.index }}">{{ screens(product.screens, eager=loop.first, later=not loop.first) }}</div>{% endfor %}
+      </div>
+      <div class="show-tabs" role="tablist" aria-label="Ver capturas de un programa">
+        {% for product in stage[:4] %}<button type="button" role="tab" id="pestana-{{ loop.index }}" aria-controls="muestra-{{ loop.index }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}">{{ product.name|replace('AFCyber ', '') }}</button>{% endfor %}
+      </div>
+      <p class="show-caption">Capturas reales con datos de demostración.</p>
+    </div>
+    {% else %}<div>{{ image('hero-afcyber', 'Ilustración de infraestructura tecnológica y ciberseguridad', width=1672, height=941, sizes='(max-width: 991px) 92vw, 600px', eager=true) }}</div>{% endif %}
   </div>
 </header>
 {% if settings.show_ceo and corporate.metrics_verified %}<div class="container metrics-strip"><div class="ceo-stats">
-<article><strong>{{ ceo.projects_count }}</strong><span>Proyectos realizados</span></article>
-<article><strong>{{ ceo.clients_count }}</strong><span>Clientes atendidos</span></article>
-<article><strong>{{ ceo.systems_count }}</strong><span>Sistemas desarrollados</span></article>
-<article><strong>{{ ceo.experience_years }}</strong><span>Años de experiencia</span></article>
-</div></div>{% else %}<div class="compact-strip"><div class="container"><span>Software empresarial</span><span>Seguridad tecnológica</span><span>Atención personalizada</span><span>Soporte profesional</span></div></div>{% endif %}
-
-{% include "public/partials/flash.html" %}<main id="contenido" tabindex="-1" class="home-main">
-
-
-
+  <article><strong>{{ ceo.projects_count }}</strong><span>Proyectos realizados</span></article><article><strong>{{ ceo.clients_count }}</strong><span>Clientes atendidos</span></article><article><strong>{{ ceo.systems_count }}</strong><span>Sistemas desarrollados</span></article><article><strong>{{ ceo.experience_years }}</strong><span>Años de experiencia</span></article>
+</div></div>{% endif %}
+{% include "public/partials/flash.html" %}
+<main id="contenido" tabindex="-1" class="home-main">
+<section id="soluciones" class="section"><div class="container">
+  <div class="section-head split"><div><h2>{{ texto('inicio.productos_titulo') }}</h2><p>{{ texto('inicio.productos_texto') }}</p></div><a class="text-link" href="{{ url_for('enterprise.suite') }}">Ver y comparar todos</a></div>
+  {% set featured = products|selectattr('screens')|list %}
+  {% if featured %}<div class="product-list">{% for product in featured[:4] %}
+    <article class="product-card wide"><div class="product-media">{{ screens(product.screens, wide='(max-width: 860px) 84vw, 560px') }}</div>
+      <div><div class="product-platforms">{% for code in product.platforms %}<span class="product-platform">{{ release_platforms[code].label }}</span>{% endfor %}</div>
+        <h3>{{ product.name }}</h3><p class="muted">{{ product.description }}</p>
+        <ul class="product-features">{% for feature in product.features[:5] %}<li>{{ feature }}</li>{% endfor %}</ul>
+        <div class="card-actions">{% for item in product.editions[:2] %}<a class="btn btn-download" href="{{ item.url }}">Descargar para {{ item.platform_label }}</a>{% endfor %}<a class="btn btn-glass" href="{{ product.url }}">{{ 'Ver el programa' if product.editions else 'Solicitar información' }}</a></div></div>
+    </article>{% endfor %}</div>{% endif %}
+  {% set others = featured[4:] + products|rejectattr('screens')|list %}
+  {% if others %}<div class="product-grid{% if featured %} section-link{% endif %}">{% for product in others %}
+    <article class="product-card"><div class="product-platforms">{% for code in product.platforms %}<span class="product-platform">{{ release_platforms[code].label }}</span>{% endfor %}</div>
+      <h3>{{ product.name }}</h3><p class="muted">{{ product.description }}</p><ul class="product-features">{% for feature in product.features %}<li>{{ feature }}</li>{% endfor %}</ul>
+      <div class="card-actions">{% for item in product.editions[:1] %}<a class="btn btn-download" href="{{ item.url }}">Descargar para {{ item.platform_label }}</a>{% endfor %}<a class="btn btn-glass" href="{{ product.url }}">{{ 'Ver el programa' if product.editions else 'Solicitar información' }}</a></div></article>{% endfor %}</div>{% endif %}
+</div></section>
+{% if sectors %}<section class="section alt" id="negocios"><div class="container">
+  <div class="section-head"><h2>{{ texto('inicio.negocios_titulo') }}</h2></div>
+  <ul class="sector-list">{% for sector in sectors %}<li><a href="{{ sector.product.url }}"><strong>{{ sector.name }}</strong><span>{{ sector.text }}</span><em>{{ sector.product.name }}</em></a></li>{% endfor %}</ul>
+</div></section>{% endif %}
 {% if settings.show_services %}
 <span id="planes" class="anchor-alias" aria-hidden="true"></span>
-<section id="servicios" class="section section-deep">
-<div class="container">
-<div class="section-head"><span class="section-kicker">Servicios</span>
-<h2>Soluciones para tu negocio</h2>
-<p>Tecnología práctica para mejorar tu operación y tu presencia digital.</p></div>
-<div class="row g-3">
-{% for group in public_service_groups %}
-{% set title=group.name %}{% set description=group.description %}{% set resource=group.image %}
-<div class="col-md-4"><article class="service-card has-corporate-image">
-{{ image(resource, 'Ilustración conceptual de ' ~ title, sizes='(max-width: 767px) calc(100vw - 32px), 350px') }}
-<h3>{{ title }}</h3><p>{{ description }}</p>
-<a href="{{ url_for('contact_page', servicio=title) }}#quoteForm">Cotizar este servicio <span aria-hidden="true">↗</span></a>
-</article></div>
-{% endfor %}</div>
-<div class="section-link">
-<a href="{{ url_for('public_catalog', catalog='services') }}">Ver todos los servicios →</a></div></div></section>
-
-{% endif %}
-
-
-
+<section id="servicios" class="section"><div class="container">
+  <div class="section-head"><h2>{{ texto('inicio.servicios_titulo') }}</h2><p>{{ texto('inicio.servicios_texto') }}</p></div>
+  <div class="row">{% for group in public_service_groups %}<div class="col-md-4"><article class="service-card has-corporate-image">
+    {{ image(group.image, 'Ilustración de ' ~ group.name, sizes='(max-width: 767px) 92vw, 380px') }}
+    <h3>{{ group.name }}</h3><p>{{ group.description }}</p><a href="{{ url_for('contact_page', servicio=group.name) }}#quoteForm">Cotizar este servicio</a></article></div>{% endfor %}</div>
+  <div class="section-link"><a href="{{ url_for('public_catalog', catalog='services') }}">Ver todos los servicios</a></div>
+</div></section>{% endif %}
 {% if settings.show_portfolio and projects %}
-<section id="portafolio" class="section section-deep">
-  <div class="container">
-    <div class="section-head text-center reveal"><span class="section-kicker">Portafolio</span>
-<h2>Proyectos destacados</h2></div>
-    <div class="portfolio-grid">
-      {% for project in projects[:3] %}
-      <article class="project-card reveal">
-        {% include "public/partials/project-image.html" %}
-        <div><span>{{ project.category }}</span>
-<h3>{{ project.name }}</h3>
-<p>{{ project.description|truncate(110) }}</p><small>{{ project.technologies }}</small>{% if project.link %}<a href="{{ project.link }}" target="_blank" rel="noopener">Ver proyecto</a>{% else %}<a href="{{ url_for('public_catalog', catalog='portfolio') }}#project-{{ project.id }}">Ver proyecto</a>{% endif %}</div>
-      </article>
-
-      {% endfor %}
-    </div>
-<div class="section-link">
-<a href="{{ url_for('public_catalog', catalog='portfolio') }}">Ver portafolio completo →</a></div>
-  </div>
-</section>
-
-{% endif %}
-
-{% include "public/partials/products.html" %}
-{% include "public/partials/identity.html" %}
-<section class="section why-section" id="confianza">
-<div class="container">
-<div class="section-heading section-head"><span class="section-kicker">Nuestro compromiso</span>
-<h2>¿Por qué AFCyber Solutions?</h2></div>
-<div class="trust-grid">
-<article><i class="fa-solid fa-sliders" aria-hidden="true"></i>
-<h3>Soluciones a medida</h3>
-<p>Tecnología ajustada a los procesos de tu negocio.</p></article>
-
-<article><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-<h3>Seguridad</h3>
-<p>Buenas prácticas para proteger información y operación.</p></article>
-
-<article><i class="fa-solid fa-handshake" aria-hidden="true"></i>
-<h3>Atención personalizada</h3>
-<p>Comunicación directa y propuestas claras.</p></article>
-
-<article><i class="fa-solid fa-headset" aria-hidden="true"></i>
-<h3>Soporte continuo</h3>
-<p>Acompañamiento durante y después del proyecto.</p></article>
-</div></div></section>
-{% if settings.show_about or settings.show_ceo %}<section id="nosotros" class="section founder-section">
-<div class="container">
-<div class="founder-layout">
-<div id="ceo">{{ image('ceo-amauri-institucional', 'Amauri Feliz Valenzuela, fundador y CEO de AFCyber Solutions', width=1000, height=1250, class_name='corporate-portrait', portrait=true, sizes='(max-width: 767px) 220px, 280px') }}</div>
-<div><span class="section-kicker">Dirección y liderazgo</span>
-<h2>Tecnología con respaldo profesional</h2><p>{{ corporate.summary }}</p>{% if settings.show_ceo %}<h3>Amauri Feliz Valenzuela</h3>
-<p class="founder-role">Fundador y CEO · AFCyber Solutions</p>{% endif %}<a class="btn btn-glass" href="{{ url_for('public_catalog', catalog='about') }}">Conocer AFCyber</a></div></div></div></section>
-{% endif %}
-{% set approved_testimonials = testimonials %}
-{% if settings.show_testimonials and approved_testimonials %}
-<section class="section">
-  <div class="container">
-    <div class="section-head text-center reveal"><span class="section-kicker">Testimonios</span>
-<h2>Confianza construida con resultados.</h2></div>
-    <div class="row g-4">
-      {% for item in approved_testimonials[:3] %}
-      <div class="col-md-4 reveal">
-<article class="testimonial-card">{% if item.photo %}<img src="{{ item.photo|asset }}" alt="{{ item.client_name }}" loading="lazy" width="62" height="62">{% endif %}<div class="stars">{{ "★" * item.stars }}</div>
-<p>“{{ item.comment }}”</p><strong>{{ item.client_name }}</strong><span>{{ item.company }}</span></article>
-</div>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-
-{% endif %}
-
-
-
-{% if settings.show_contact %}
-<section id="contacto" class="section contact-section">
-  <div class="container">
-    <div class="row g-5">
-      <div class="col-lg-5 reveal">
-        <span class="section-kicker">Contacto</span>
-        <h2>Hablemos de tu próximo proyecto</h2>
-        <p class="muted">{{ corporate.summary }}</p>
-        <div class="hero-actions">
-<a class="btn btn-cyber" href="#quoteForm">Solicitar cotización</a>
-<a class="btn btn-glass js-wa" href="#">Hablar por WhatsApp</a></div>
-<div class="contact-list">
-          <a class="js-wa" href="#" data-message="Hola AFCyber SOLUTIONS, quiero solicitar una cotizacion."><i class="fa-brands fa-whatsapp"></i>+1 829-919-8058</a>
-          <a href="mailto:{{ corporate.contacts[0].email }}"><i class="fa-solid fa-envelope"></i>{{ corporate.contacts[0].email }}</a>
-          <a href="mailto:{{ corporate.contacts[3].email }}"><i class="fa-solid fa-headset" aria-hidden="true"></i>{{ corporate.contacts[3].email }}</a>
-          <span><i class="fa-solid fa-location-dot"></i>San Cristóbal, República Dominicana</span>
-
-        </div>
-        <div class="socials">{% for social in social_links if social.url and social.url != '#' %}<a href="{{ social.url }}" target="_blank" rel="noopener" aria-label="{{ social.name }}"><i class="{{ social.icon }}"></i></a>{% endfor %}</div>
-      </div>
-      <div class="col-lg-7 reveal">
-        {% include "public/partials/quote-form.html" %}
-      </div>
-    </div>
-<a class="corporate-link" href="{{ url_for('contact_page') }}">Contacta con el departamento correcto →</a>
-{% if settings.show_faq and faqs %}<details class="home-faq"><summary>Preguntas frecuentes</summary>
-{% set faqs = faqs[:3] %}{% include "public/partials/faq.html" %}
-<a class="corporate-link" href="{{ url_for('faq_page') }}">Ver todas las preguntas frecuentes →</a>
-</details>{% endif %}
+<section id="portafolio" class="section alt"><div class="container"><div class="section-head"><h2>Proyectos realizados</h2></div>
+  <div class="portfolio-grid">{% for project in projects[:3] %}<article class="project-card">{% include "public/partials/project-image.html" %}
+    <div><span>{{ project.category }}</span><h3>{{ project.name }}</h3><p>{{ project.description|truncate(140) }}</p><small>{{ project.technologies }}</small>{% if project.link %}<a href="{{ project.link }}" target="_blank" rel="noopener">Ver proyecto</a>{% else %}<a href="{{ url_for('public_catalog', catalog='portfolio') }}#project-{{ project.id }}">Ver proyecto</a>{% endif %}</div></article>{% endfor %}</div>
+  <div class="section-link"><a href="{{ url_for('public_catalog', catalog='portfolio') }}">Ver todos los proyectos</a></div></div></section>{% endif %}
+<section class="section tone-dark" id="soporte"><div class="container"><div class="section-head split"><div><h2>{{ texto('inicio.soporte_titulo') }}</h2><p>{{ texto('inicio.soporte_texto') }}</p></div><div class="card-actions"><a class="btn btn-cyber" href="{{ url_for('enterprise_support.support') }}">Pedir soporte</a><a class="btn btn-glass" href="{{ url_for('enterprise.documentation') }}">Ver manuales</a></div></div>
+  <div class="trust-grid" id="confianza"><article><h3>Hecho a la medida del trabajo</h3><p>Ajustamos los programas y servicios a los procesos de cada negocio.</p></article><article><h3>Datos bajo tu control</h3><p>Usuarios con permisos y copias de seguridad en los programas que las incluyen.</p></article><article><h3>Trato directo</h3><p>Hablas con quien conoce el programa y recibes una propuesta clara.</p></article></div>
 </div></section>
-
-{% endif %}
-
+{% include "public/partials/identity.html" %}
+{% if settings.show_about or settings.show_ceo %}<section id="nosotros" class="section alt founder-section"><div class="container founder-layout">
+  <div id="ceo">{{ image('ceo-amauri-institucional', 'Amauri Feliz Valenzuela, fundador y CEO de AFCyber Solutions', width=1000, height=1250, class_name='corporate-portrait', portrait=true, sizes='(max-width: 767px) 220px, 280px') }}</div>
+  <div><h2>Quién está detrás de AFCyber</h2><p>{{ corporate.summary }}</p>{% if settings.show_ceo %}<h3>Amauri Feliz Valenzuela</h3><p class="founder-role">Fundador y CEO de AFCyber Solutions</p>{% endif %}<a class="btn btn-glass" href="{{ url_for('public_catalog', catalog='about') }}">Conocer AFCyber</a></div>
+</div></section>{% endif %}
+{% if settings.show_testimonials and testimonials %}<section class="section"><div class="container"><div class="section-head"><h2>Lo que dicen nuestros clientes</h2></div><div class="row">{% for item in testimonials[:3] %}<div class="col-md-4"><article class="testimonial-card">{% if item.photo %}<img src="{{ item.photo|asset }}" alt="{{ item.client_name }}" loading="lazy" width="62" height="62">{% endif %}<div class="stars">{{ "★" * item.stars }}</div><p>“{{ item.comment }}”</p><strong>{{ item.client_name }}</strong> <span>{{ item.company }}</span></article></div>{% endfor %}</div></div></section>{% endif %}
+{% if settings.show_contact %}
+<section id="contacto" class="section contact-section"><div class="container"><div class="row g-5">
+  <div class="col-lg-5"><h2>{{ texto('inicio.contacto_titulo') }}</h2><p class="muted">Te respondemos por el medio que nos indiques.</p>
+    <div class="contact-list"><a class="js-wa" href="{{ url_for('contact_page') }}" data-message="Hola AFCyber Solutions, quiero solicitar una cotización."><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>WhatsApp {{ settings.phone }}</a><a href="mailto:{{ corporate.contacts[0].email }}"><i class="fa-solid fa-envelope" aria-hidden="true"></i>{{ corporate.contacts[0].email }}</a><a href="mailto:{{ corporate.contacts[3].email }}"><i class="fa-solid fa-headset" aria-hidden="true"></i>{{ corporate.contacts[3].email }}</a><span><i class="fa-solid fa-location-dot" aria-hidden="true"></i>San Cristóbal, República Dominicana</span></div>
+    {% if settings.show_faq and faqs %}<details class="home-faq"><summary>Preguntas frecuentes</summary>{% set faqs = faqs[:3] %}{% include "public/partials/faq.html" %}<a class="corporate-link" href="{{ url_for('faq_page') }}">Ver todas las preguntas</a></details>{% endif %}</div>
+  <div class="col-lg-7">{% include "public/partials/quote-form.html" %}</div>
+</div></div></section>{% endif %}
 </main>
-
-{% include "public/partials/footer.html" %}
-
-
-{% include "public/partials/floating.html" %}
+{% include "public/partials/footer.html" %}{% include "public/partials/floating.html" %}
 {% endblock %}

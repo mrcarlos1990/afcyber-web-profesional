@@ -16,5 +16,5 @@
     <div class="col-12"><label class="quote-consent"><input type="checkbox" name="accepted_privacy" required {% if values.get('accepted_privacy') == 'on' %}checked{% endif %}><span>He leído y acepto la <a href="{{ url_for('legal_document', document='privacy-policy') }}">Política de Privacidad</a> para gestionar esta consulta.</span></label></div>
     <div class="col-12"><button class="btn btn-cyber w-100" type="submit">Enviar consulta</button><p class="form-help quote-status" aria-live="polite"></p></div>
   </div>
-  <a class="corporate-link" href="{{ url_for('request_service') }}">¿Necesitas adjuntar documentos? Abrir solicitud detallada →</a>
+  <a class="corporate-link" href="{{ url_for('request_service') }}">¿Necesitas adjuntar documentos? Abrir solicitud detallada</a>
 </form>

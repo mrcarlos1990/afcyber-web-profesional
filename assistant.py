@@ -32,69 +32,9 @@ def normalize(value):
 
 
 def products():
-    """Return only the public product catalogue and eligible published programs."""
-    data = json.loads((ROOT / "static/data/products.json").read_text(encoding="utf-8"))
-    result = []
-    for raw in data["products"]:
-        product = dict(raw)
-        if product["commercial_status"] not in STATUSES:
-            product["commercial_status"] = "NO_CONFIRMADO"
-        if product.get("image") and not (
-            product["image"].startswith("/static/")
-            and ".." not in product["image"]
-            and (ROOT / product["image"].lstrip("/")).is_file()
-        ):
-            product["image"] = ""
-        result.append(product)
-
-    known = {normalize(product["name"]) for product in result}
-    from flask import current_app
-
-    storage = Path(current_app.config["PRIVATE_STORAGE_ROOT"])
-    for program in (
-        Program.query.filter_by(is_active=True, status="publicado", deleted_at=None)
-        .order_by(Program.id)
-        .all()
-    ):
-        target = (storage / (program.file_path or "")).resolve()
-        external = (program.external_url or "").startswith("https://")
-        if not external and (
-            not program.file_path
-            or not target.is_relative_to(storage)
-            or not target.is_file()
-        ):
-            continue
-        if normalize(program.name) in known:
-            continue
-        result.append(
-            dict(
-                id="programa-" + program.slug,
-                name=program.name,
-                description=program.short_description,
-                category=program.category,
-                main_function=program.short_description,
-                features=[],
-                modules=[],
-                benefits=[],
-                recommended_business=program.target_business or "",
-                platform=program.operating_system or "",
-                requirements=program.requirements or "",
-                commercial_status="NO_CONFIRMADO",
-                license=program.license_type
-                if program.license_type not in {"A definir", "Por definir"}
-                else "",
-                support_email="soporte@afcybersolutions.com.do",
-                url=url_for("program_detail", slug=program.slug),
-                image=url_for("public_media", filename=program.image)
-                if program.image
-                else "",
-                quote_available=True,
-                icon="fa-box",
-                keywords=[program.name, program.category],
-                sources=["Catálogo público de descargas"],
-            )
-        )
-    return result
+    """One managed catalog with legacy fallback until explicitly imported by an administrator."""
+    from enterprise_catalog import catalog_products
+    return catalog_products()
 
 
 def service_groups():
@@ -168,6 +108,8 @@ def product_score(query, product):
     aliases = [normalize(product["name"])] + [normalize(keyword) for keyword in product["keywords"]]
     score = 0.0
     for alias in aliases:
+        if not alias:
+            continue
         if alias in query:
             score = max(score, 1.0 if len(alias) > 5 else 0.82)
         for word in tokens:
@@ -275,7 +217,31 @@ def respond(message, context=None):
         for word in ["caracteristica", "funcion", "plataforma", "precio", "licencia", "requisito", "soporte", "disponib"]
     ):
         relevant = context
+    if not relevant and context and any(word in query for word in ["manual", "instala", "configura", "documentacion"]):
+        relevant=context
+    if relevant and any(word in query for word in ["manual", "instala", "configura", "documentacion"]):
+        documents=[manual for product in relevant for manual in product.get("manuals",[])]
+        answer.update(products=relevant,sources=["Catálogo y documentación publicados"])
+        if documents:
+            answer["text"]="Puedes consultar estos manuales publicados. Confirma los requisitos antes de instalar; no compartas claves de licencia."
+            answer["links"]=[dict(label=manual["title"],url=manual["url"]) for manual in documents]+[dict(label="Centro de soporte",url="/soporte")]
+        else:
+            answer["text"]="No hay un manual publicado asociado a esta ficha. Podemos ayudarte a confirmar los requisitos con el equipo de soporte."
+            answer["links"].append(dict(label="Centro de soporte",url="/soporte"))
+        return answer
+    if relevant and any(word in query for word in ["precio", "cuanto cuesta", "costo"]):
+        published=[product["name"]+": "+product["currency"]+" "+product["price"] for product in relevant if product.get("price") is not None and product.get("currency")]
+        answer.update(products=relevant,text=("Precios publicados: "+"; ".join(published)+". Confirma las condiciones de contratación con un asesor.") if published else "No hay un precio publicado para esta consulta. Puedes solicitar una cotización personalizada.",sources=["Catálogo empresarial administrado"])
+        return answer
     if relevant:
+        faq_matches=[]
+        for product in relevant:
+            for faq in product.get("faqs",[]):
+                score=SequenceMatcher(None,query,normalize(faq["question"])).ratio()
+                if score>=0.72:faq_matches.append((score,faq))
+        if faq_matches:
+            answer.update(text=max(faq_matches,key=lambda entry:entry[0])[1]["answer"],products=relevant,sources=["Preguntas frecuentes publicadas del producto"])
+            return answer
         text = "Encontré información publicada sobre estas soluciones. Confirma alcance y disponibilidad con un asesor."
         if any(word in query for word in ["precio", "cuesta", "licencia", "disponib", "requisito"]):
             text = "La ficha muestra únicamente los datos publicados. Si el precio, licencia, requisitos o disponibilidad no aparecen, requieren confirmación con un asesor."

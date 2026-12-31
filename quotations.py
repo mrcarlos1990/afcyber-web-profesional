@@ -55,12 +55,14 @@ def submission_key(nonce):
     return hashlib.sha256(nonce.encode()).hexdigest()
 
 
-def create_quote(fields, nonce, include_customer=True):
+def create_quote(fields, nonce, include_customer=True, request_type="cotizacion"):
+    if request_type not in {"contacto", "cotizacion"}:
+        raise ValueError("Tipo de solicitud no valido.")
     key = submission_key(nonce)
     existing = QuoteRequest.query.filter_by(submission_key=key).first()
     if existing:
         return existing, False
-    quote = QuoteRequest(submission_key=key, **fields)
+    quote = QuoteRequest(submission_key=key, request_type=request_type, **fields)
     db.session.add(quote)
     db.session.add(
         ContactMessage(
@@ -88,7 +90,7 @@ def create_quote(fields, nonce, include_customer=True):
         raise
 
 
-def _quote_recipient(service=""):
+def _quote_recipient(service="", request_type="cotizacion"):
     normalized_service = re.sub(r"\s+", " ", (service or "").strip().lower())
     if any(term in normalized_service for term in SUPPORT_TERMS):
         candidate = (
@@ -97,13 +99,15 @@ def _quote_recipient(service=""):
             or "soporte@afcybersolutions.com.do"
         )
         fallback = "soporte@afcybersolutions.com.do"
-    else:
-        candidate = (
-            os.getenv("QUOTATION_RECIPIENT", "").strip()
-            or os.getenv("CONTACT_RECIPIENT", "").strip()
-            or "info@afcybersolutions.com.do"
-        )
+    elif request_type == "contacto":
+        candidate = os.getenv("CONTACT_RECIPIENT", "").strip() or "info@afcybersolutions.com.do"
         fallback = "info@afcybersolutions.com.do"
+    elif request_type == "legacy":
+        candidate = os.getenv("QUOTATION_RECIPIENT", "").strip() or os.getenv("CONTACT_RECIPIENT", "").strip() or "info@afcybersolutions.com.do"
+        fallback = "info@afcybersolutions.com.do"
+    else:
+        candidate = os.getenv("QUOTATION_RECIPIENT", "").strip() or "cotizaciones@afcybersolutions.com.do"
+        fallback = "cotizaciones@afcybersolutions.com.do"
     return candidate if re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", candidate) else fallback
 
 
@@ -128,7 +132,7 @@ def deliver_mail(job_id, sender, allow_uncertain=False):
     job = db.session.get(QuoteMail, job_id)
     quote = job.quote
     administrator = job.kind == "administrador"
-    recipient = _quote_recipient(quote.requested_service) if administrator else quote.email
+    recipient = _quote_recipient(quote.requested_service, quote.request_type) if administrator else quote.email
     timestamp = quote.created_at.replace(tzinfo=timezone.utc).astimezone(ZoneInfo("America/Santo_Domingo"))
     body = (
         f"Solicitud {quote.number}\nFecha: {timestamp:%d/%m/%Y %H:%M} (República Dominicana)\n"
@@ -158,6 +162,7 @@ def deliver_mail(job_id, sender, allow_uncertain=False):
             reply_to=quote.email if administrator else None,
             message_id=message_id,
             max_retries_override=0,
+            existing_delivery=job.delivery,
         )
         db.session.flush()
         job.delivery_id = delivery.id
@@ -167,7 +172,9 @@ def deliver_mail(job_id, sender, allow_uncertain=False):
             job.status = "PENDIENTE"
             job.attempts -= 1
         else:
-            uncertain = delivery.provider == "resend" and "No fue posible" in (delivery.error or "")
+            uncertain = (delivery.provider == "resend" and "No fue posible" in (delivery.error or "")) or any(
+                marker in (delivery.error or "") for marker in ("Timeout", "Disconnected", "OSError")
+            )
             job.status = "INCIERTO" if uncertain else "FALLIDO"
         job.updated_at = utc_now()
         db.session.commit()
@@ -192,9 +199,13 @@ def register_quotes(app, sender, normalize_email):
     @blueprint.get("/cotizacion")
     def form():
         session.setdefault("quote_nonce", secrets.token_urlsafe(24))
+        product=request.args.get("product", request.args.get("servicio", "")).strip()[:160]
+        demo=request.args.get("kind")=="demo"
+        service=({"demo":"Demostración: ","licencia":"Licencia: "}.get(request.args.get("kind"),"")+product)[:160]
         return render_template(
             "public/quotation.html",
-            page_title="Solicitar cotización | AFCyber Solutions",
+            page_title=("Solicitar demostración" if demo else "Solicitar cotización")+" | AFCyber Solutions",
+            quote_values={"requested_service": service},
         )
 
     @blueprint.post("/cotizacion")
@@ -211,7 +222,7 @@ def register_quotes(app, sender, normalize_email):
     @login_required
     def admin_list():
         admin_check()
-        page = max(1, request.args.get("page", 1, type=int))
+        page = min(10000, max(1, request.args.get("page", 1, type=int)))
         items = QuoteRequest.query.order_by(QuoteRequest.id.desc()).paginate(
             page=page,
             per_page=30,
@@ -356,7 +367,8 @@ def process_submission(sender, normalize_email, strict=False, social_links=None)
                 budget=fields["budget"],
             ),
             nonce,
-            include_customer=strict,
+            include_customer=bool(email),
+            request_type="cotizacion" if strict else "contacto",
         )
     except SQLAlchemyError:
         db.session.rollback()

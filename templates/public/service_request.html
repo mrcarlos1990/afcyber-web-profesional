@@ -1,21 +1,15 @@
 {% extends "public/base.html" %}
 {% block content %}
-<nav class="navbar navbar-expand-lg fixed-top cyber-nav nav-scrolled" id="mainNav">
-  <div class="container">
-    <a class="navbar-brand" href="{{ url_for('index') }}#inicio"><span class="logo-mark">AF</span><span>{{ settings.company_name }}</span></a>
-    <div class="ms-auto"><a class="btn btn-glass" href="{{ url_for('index') }}">Inicio</a></div>
-  </div>
-</nav>
+{% include "public/partials/nav.html" %}
 <main class="page-shell" id="contenido">
   {% include "public/partials/flash.html" %}
   <section class="section">
     <div class="container">
-      <div class="section-head reveal">
-        <span class="section-kicker">Solicitar Servicio</span>
-        <h1>Completa una solicitud profesional de servicio.</h1>
-        <p class="muted">La información se usa para preparar una revisión inicial, generar un documento de solicitud y, si corresponde, iniciar el flujo de firma electrónica con trazabilidad técnica.</p>
+      <div class="section-head">
+                <h1>Solicitar servicio o soporte</h1>
+        <p class="muted">Con estos datos revisamos tu caso y preparamos la solicitud. Si hace falta, te enviaremos el documento para firmarlo electrónicamente.</p>
       </div>
-      <form class="contact-form service-form reveal" method="post" enctype="multipart/form-data">
+      <form class="contact-form service-form" method="post" enctype="multipart/form-data">
         <h2>Datos del cliente</h2>
         <div class="form-grid">
           <label>Nombre completo<input class="form-control" name="full_name" autocomplete="name" required></label>
@@ -50,7 +44,11 @@
           <label>Presupuesto estimado opcional<input class="form-control" name="estimated_budget"></label>
           <label>Adjunto opcional<input class="form-control" type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png,.webp,.zip"></label>
         </div>
-        <label>Descripción de la necesidad<textarea class="form-control" name="need_description" rows="5" required></textarea></label>
+        <label>Descripción de la necesidad<textarea class="form-control" name="need_description" rows="5" required>{% if request.args.get("producto") %}Producto: {{ request.args.get("producto")[:160] }}{% if request.args.get("version") %}
+Versión: {{ request.args.get("version")[:40] }}{% endif %}{% if request.args.get("plataforma") %}
+Plataforma: {{ request.args.get("plataforma")[:40] }}{% endif %}
+
+Necesito ayuda con: {% endif %}</textarea></label>
         <label>Alcance inicial<textarea class="form-control" name="initial_scope" rows="4"></textarea></label>
         <label>Observaciones<textarea class="form-control" name="observations" rows="4"></textarea></label>
         <div class="consent-box">
@@ -65,4 +63,6 @@
     </div>
   </section>
 </main>
+{% include "public/partials/footer.html" %}
+{% include "public/partials/floating.html" %}
 {% endblock %}

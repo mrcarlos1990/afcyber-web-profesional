@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 
+from sqlalchemy import and_
 from flask_login import UserMixin
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -177,6 +178,7 @@ class ContactMessage(db.Model):
 
 
 class QuoteRequest(db.Model):
+    request_type = db.Column(db.String(20), nullable=False, default="cotizacion", server_default="legacy")
     id = db.Column(db.Integer, primary_key=True)
     submission_key = db.Column(db.String(64), nullable=False, unique=True)
     name = db.Column(db.String(160), nullable=False)
@@ -299,6 +301,8 @@ class DownloadEvent(db.Model):
     item_slug = db.Column(db.String(180), nullable=False)
     ip_hash = db.Column(db.String(64))
     user_agent_hash = db.Column(db.String(64))
+    # solicitud o transferencia confirmada; vacío en registros anteriores.
+    outcome = db.Column(db.String(20))
     created_at = db.Column(db.DateTime, default=utc_now)
 
     __table_args__ = (
@@ -512,3 +516,56 @@ class Attachment(db.Model):
     mime_type = db.Column(db.String(120))
     sha256 = db.Column(db.String(64))
     created_at = db.Column(db.DateTime, default=utc_now)
+
+
+class AndroidAppVersion(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    uuid = db.Column(db.String(36), unique=True, nullable=False)
+    app_slug = db.Column(db.String(80), nullable=False, default="afcyber-prestamos")
+    version = db.Column(db.String(60), nullable=False)
+    description = db.Column(db.Text)
+    release_notes = db.Column(db.Text)
+    min_sdk = db.Column(db.Integer)
+    file_path = db.Column(db.String(255), nullable=False)
+    original_name = db.Column(db.String(255))
+    file_size = db.Column(db.Integer, default=0)
+    sha256 = db.Column(db.String(64), unique=True, nullable=False)
+    signature_cert_sha256 = db.Column(db.String(64))
+    signature_verified = db.Column(db.Boolean, default=False)
+    is_public = db.Column(db.Boolean, default=False)
+    status = db.Column(db.String(40), default="borrador")
+    published_on = db.Column(db.Date)
+    download_count = db.Column(db.Integer, default=0)
+    last_downloaded_at = db.Column(db.DateTime)
+    uploaded_at = db.Column(db.DateTime, default=utc_now)
+    updated_at = db.Column(db.DateTime, default=utc_now, onupdate=utc_now)
+
+    __table_args__ = (
+        db.Index("ix_android_app_public", "app_slug", "is_public"),
+        db.Index(
+            "uq_android_app_public_version",
+            "app_slug",
+            unique=True,
+            sqlite_where=and_(is_public.is_(True), status == "publicado"),
+            postgresql_where=and_(is_public.is_(True), status == "publicado"),
+        ),
+    )
+
+
+class AdminAuditEvent(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    uuid = db.Column(db.String(36), unique=True, nullable=False)
+    actor_id = db.Column(db.Integer, db.ForeignKey("user.id"))
+    action = db.Column(db.String(80), nullable=False)
+    item_type = db.Column(db.String(80), nullable=False)
+    item_id = db.Column(db.Integer)
+    detail = db.Column(db.Text)
+    ip_hash = db.Column(db.String(64))
+    user_agent_hash = db.Column(db.String(64))
+    created_at = db.Column(db.DateTime, default=utc_now)
+
+    actor = db.relationship("User", backref="admin_audit_events")
+
+    __table_args__ = (
+        db.Index("ix_admin_audit_item", "item_type", "item_id"),
+    )

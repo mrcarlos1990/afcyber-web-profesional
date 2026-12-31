@@ -20,13 +20,15 @@ from pathlib import Path
 from time import time
 from urllib.parse import urlparse
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
 from flask import Flask, Response, abort, current_app, flash, has_request_context, redirect, render_template, request, send_file, send_from_directory, session, url_for
 from PIL import Image as PillowImage, ImageOps, UnidentifiedImageError
 from flask_login import current_user, login_required, login_user, logout_user
-from sqlalchemy import inspect as sa_inspect
+from sqlalchemy import inspect as sa_inspect, text as sa_text
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.engine import make_url
 from werkzeug.utils import secure_filename
 from resend_client import send_email as send_resend_email
 
@@ -181,9 +183,32 @@ def should_auto_create_db():
     return is_debug_mode() or os.getenv("AUTO_CREATE_DB", "0").lower() in {"1", "true", "yes", "on"}
 
 
+def should_validate_db_on_startup():
+    return env_flag("VALIDATE_DATABASE_ON_STARTUP", default=False)
+
+
+def database_connect_timeout():
+    try:
+        value = int(os.getenv("DB_CONNECT_TIMEOUT_SECONDS", "5"))
+    except (TypeError, ValueError):
+        value = 5
+    return max(1, min(value, 30))
+
+
 def is_migration_command():
     args = [arg.lower() for arg in sys.argv[1:]]
     return "db" in args or os.getenv("SKIP_DB_BOOTSTRAP", "0") == "1"
+
+
+def verified_database_url(database_url):
+    """Exige TLS verificado con la autoridad oficial cuando la base está en Supabase."""
+    if not database_url.startswith("postgresql"):
+        return database_url
+    parsed = make_url(database_url)
+    if not (parsed.host or "").lower().endswith((".supabase.com", ".supabase.co")) or parsed.query.get("sslrootcert"):
+        return database_url
+    certificate = (BASE_DIR / "config" / "supabase-root-2021-ca.crt").as_posix()
+    return parsed.update_query_dict({"sslmode": "verify-full", "sslrootcert": certificate}).render_as_string(hide_password=False)
 
 
 def require_production_runtime(database_url):
@@ -193,6 +218,9 @@ def require_production_runtime(database_url):
         raise RuntimeError("DATABASE_URL es obligatorio en produccion.")
     if database_url.startswith("sqlite"):
         raise RuntimeError("Produccion debe usar PostgreSQL mediante DATABASE_URL; SQLite queda reservado para desarrollo.")
+    parsed = make_url(database_url)
+    if parsed.host not in {"127.0.0.1", "localhost", "::1"} and parsed.query.get("sslmode") != "verify-full":
+        raise RuntimeError("PostgreSQL remoto requiere TLS con sslmode=verify-full.")
     if not os.getenv("BASE_URL", "").strip():
         raise RuntimeError("BASE_URL es obligatorio en produccion para enlaces de firma y verificacion.")
     if not PRIVATE_STORAGE_ROOT_ENV:
@@ -220,7 +248,7 @@ def require_production_runtime(database_url):
 
 def validate_database_schema():
     inspector = sa_inspect(db.engine)
-    missing = sorted(table for table in REQUIRED_PRODUCTION_TABLES if not inspector.has_table(table))
+    missing = sorted(table for table in set(REQUIRED_PRODUCTION_TABLES) | set(db.metadata.tables) if not inspector.has_table(table))
     if missing:
         raise RuntimeError(
             "La base no esta migrada. Ejecuta 'flask db upgrade' en staging/produccion. "
@@ -255,9 +283,10 @@ def create_app():
         database_url = database_url.replace("postgres://", "postgresql://", 1)
     if database_url.startswith("postgresql://"):
         database_url = database_url.replace("postgresql://", "postgresql+psycopg://", 1)
+    database_url = verified_database_url(database_url)
     require_production_runtime(database_url)
     secure_cookie = os.getenv("SESSION_COOKIE_SECURE", "0" if is_debug_mode() else "1") == "1"
-    engine_options = {"pool_pre_ping": True} if database_url.startswith("postgresql") else {}
+    engine_options = {"pool_pre_ping": True, "pool_recycle": 300, "pool_timeout": 10, "pool_size": 5, "max_overflow": 5, "connect_args": {"connect_timeout": database_connect_timeout()}} if database_url.startswith("postgresql") else {}
 
     app.config["SECRET_KEY"] = get_secret_key()
     app.config["SQLALCHEMY_DATABASE_URI"] = database_url
@@ -285,6 +314,18 @@ def create_app():
         Migrate(app, db)
     login_manager.init_app(app)
 
+    @app.cli.command("validate-db")
+    def validate_db_command():
+        """Validate the schema explicitly, without connecting during worker startup."""
+        validate_database_schema()
+        print("Database schema is valid.")
+
+    @app.cli.command("seed-db")
+    def seed_db_command():
+        """Seed content only when explicitly requested."""
+        seed_database()
+        print("Database seed completed.")
+
     register_filters(app)
     register_security(app)
     register_routes(app)
@@ -292,14 +333,16 @@ def create_app():
     from quotations import register_quotes, rate_limit
     register_quotes(app, send_configured_email, normalize_email)
     register_assistant(app, rate_limit)
+    from enterprise import register_enterprise
+    register_enterprise(app)
 
     with app.app_context():
         if not is_migration_command():
             if should_auto_create_db():
                 db.create_all()
-            else:
+                seed_database()
+            elif should_validate_db_on_startup():
                 validate_database_schema()
-            seed_database()
 
     return app
 
@@ -474,6 +517,20 @@ def clean_url(value, *, allow_fragment=False, allow_relative=False):
     return ""
 
 
+OFFICIAL_DOWNLOADS = re.compile(
+    r"https://(?:(?:www\.)?afcybersolutions\.com\.do/|github\.com/mrcarlos1990/afcyber-web-profesional/releases/download/)\S+"
+)
+
+
+def official_url(value):
+    """Las descargas externas solo pueden apuntar a destinos de AFCyber."""
+    value = (value or "").strip()
+    if value and not OFFICIAL_DOWNLOADS.fullmatch(value):
+        flash("La URL externa no se guardó: solo se admiten el dominio y el repositorio oficial de AFCyber.", "danger")
+        return ""
+    return value
+
+
 def clean_color(value, fallback):
     value = (value or "").strip()
     if HEX_COLOR_RE.fullmatch(value):
@@ -543,7 +600,13 @@ def save_upload(file, allow_pdf=False):
             return None
     else:
         file.save(UPLOAD_FOLDER / filename)
+    keep_file(UPLOAD_FOLDER / filename)
     return filename
+
+
+def keep_file(path):
+    from release_storage import keep_copy
+    keep_copy(PRIVATE_STORAGE, path)
 
 
 def slugify(value):
@@ -698,6 +761,8 @@ def save_private_upload(file, allowed_exts, folder):
             size += len(chunk)
             digest.update(chunk)
             handle.write(chunk)
+    if folder != INSTALLER_STORAGE:
+        keep_file(target)
     return {
         "relative_path": str(target.relative_to(PRIVATE_STORAGE)).replace("\\", "/"),
         "size": size,
@@ -709,6 +774,9 @@ def private_path(relative_path):
     candidate = (PRIVATE_STORAGE / (relative_path or "")).resolve()
     if not path_is_relative_to(candidate, PRIVATE_STORAGE):
         abort(404)
+    if relative_path and not candidate.exists():
+        from release_storage import restore_copy
+        restore_copy(PRIVATE_STORAGE, candidate)
     return candidate
 
 
@@ -954,7 +1022,9 @@ def create_document_pdf(document, version=None, watermark=None):
     data = professional_pdf if professional_pdf is not None else build_simple_pdf(f"AFCyber Solutions - {document.title}", lines)
     filename = f"{document.code.lower()}-v{document.current_version}-{uuid4().hex[:8]}.pdf"
     path = SIGNED_PDF_STORAGE / filename
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
+    keep_file(path)
     return str(path.relative_to(PRIVATE_STORAGE)).replace("\\", "/"), sha256_bytes(data)
 
 
@@ -991,6 +1061,17 @@ def email_body_html(body):
     return "<div style=\"font-family:Arial,sans-serif;line-height:1.55\">" + escaped.replace("\n", "<br>") + "</div>"
 
 
+def email_accepted(delivery):
+    return bool(delivery and delivery.status in {"enviado", "aceptado"})
+
+
+def local_email_timestamp(value=None):
+    value = value or utc_now()
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(ZoneInfo("America/Santo_Domingo"))
+
+
 def send_configured_email(
     recipient,
     subject,
@@ -1002,21 +1083,29 @@ def send_configured_email(
     reply_to=None,
     message_id=None,
     max_retries_override=None,
+    existing_delivery=None,
 ):
     recipient = safe_header(recipient, 180)
     subject = safe_header(subject)
     provider = selected_email_provider()
-    delivery_uuid = make_uuid()
-    delivery = EmailDelivery(
-        uuid=delivery_uuid,
-        recipient=recipient,
-        subject=subject,
-        email_type=email_type,
-        provider=provider,
-        idempotency_key=f"afcyber-{delivery_uuid}",
-        status="pendiente",
-    )
-    db.session.add(delivery)
+    if existing_delivery is not None:
+        delivery = existing_delivery
+        delivery.recipient = recipient
+        delivery.subject = subject
+        delivery.email_type = email_type
+        delivery.provider = provider
+        delivery.status = "pendiente"
+        delivery.error = None
+        delivery.provider_message_id = None
+        delivery.accepted_at = None
+        delivery.sent_at = None
+        if not delivery.idempotency_key:
+            delivery.idempotency_key = f"afcyber-{delivery.uuid}"
+    else:
+        delivery_uuid = make_uuid()
+        delivery = EmailDelivery(uuid=delivery_uuid,recipient=recipient,subject=subject,
+            email_type=email_type,provider=provider,idempotency_key=f"afcyber-{delivery_uuid}",status="pendiente")
+        db.session.add(delivery)
     server = os.getenv("MAIL_SERVER", "").strip()
     smtp_sender = safe_header(os.getenv("MAIL_DEFAULT_SENDER", ""), 180)
     resend_sender = safe_header(os.getenv("RESEND_FROM_EMAIL", ""), 180)
@@ -1113,7 +1202,7 @@ def send_configured_email(
         path = private_path(attachment_path)
         if path.exists() and path.is_file():
             message.add_attachment(path.read_bytes(), maintype="application", subtype="pdf", filename=path.name)
-    use_tls = os.getenv("MAIL_USE_TLS", "1") == "1"
+    use_tls = env_flag("MAIL_USE_TLS", default=True)
     for attempt in range(max_retries + 1):
         try:
             with smtplib.SMTP(server, port, timeout=15) as smtp:
@@ -1125,6 +1214,7 @@ def send_configured_email(
             delivery.status = "enviado"
             delivery.retries = attempt
             delivery.sent_at = utc_now()
+            delivery.accepted_at = delivery.sent_at
             delivery.error = None
             return delivery
         except Exception as exc:  # pragma: no cover - depende de proveedor externo.
@@ -1328,11 +1418,13 @@ def seed_database():
     get_about()
     get_ceo()
 
+    initial_admin = None
     admin_email = os.getenv("ADMIN_EMAIL", "admin@afcybersolutions.com.do")
     if not User.query.filter_by(email=admin_email).first():
         user = User(email=admin_email, name="Administrador AFCyber")
         user.set_password(get_initial_admin_password())
         db.session.add(user)
+        initial_admin = user
 
     if Service.query.count() == 0:
         services = [
@@ -1376,6 +1468,8 @@ def seed_database():
 
     update_known_default_content()
     db.session.commit()
+    from enterprise_security import initialize_roles
+    initialize_roles(initial_admin.id if initial_admin is not None else None)
     return settings
 
 
@@ -1506,13 +1600,52 @@ def update_known_default_content():
 
 
 def register_routes(app):
+    @app.route("/health", methods=["GET", "HEAD"])
+    def health():
+        """Liveness check that does not depend on PostgreSQL or application data."""
+        return {"status": "ok"}, 200
+
+    @app.route("/ready", methods=["GET", "HEAD"])
+    def ready():
+        """Readiness check for monitoring the database-backed application."""
+        try:
+            db.session.execute(sa_text("SELECT 1"))
+            return {"status": "ready"}, 200
+        except Exception as error:
+            db.session.rollback()
+            current_app.logger.warning("readiness_check_failed type=%s", type(error).__name__)
+            return {"status": "not_ready"}, 503
+
+    @app.route("/", methods=["HEAD"])
+    def index_head():
+        """Answer uptime HEAD probes without rendering the database-backed home page."""
+        return Response(status=200)
+
+    @app.errorhandler(SQLAlchemyError)
+    def database_error(error):
+        """Return a controlled response without logging connection details."""
+        current_app.logger.error("database_request_failed type=%s", type(error).__name__)
+        try:
+            db.session.rollback()
+        except Exception:
+            current_app.logger.warning("database_error_rollback_failed")
+        return Response(
+            "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\">"
+            "<title>Error interno</title></head><body>"
+            "<h1>Error interno</h1><p>Ocurrió un problema temporal. Intenta nuevamente.</p>"
+            "</body></html>",
+            status=500,
+            mimetype="text/html",
+        )
+
     @app.get("/media/<path:filename>")
     @app.get("/static/uploads/<path:filename>")
     def public_media(filename):
         # Only dedicated public uploads are exposed, never private documents.
         if Path(filename).name != filename or filename.rsplit(".", 1)[-1].lower() not in ALLOWED_IMAGES | ALLOWED_DOCS:
             abort(404)
-        folder = UPLOAD_FOLDER if (UPLOAD_FOLDER / filename).is_file() else LEGACY_UPLOAD_FOLDER
+        from release_storage import restore_copy
+        folder = UPLOAD_FOLDER if restore_copy(PRIVATE_STORAGE, UPLOAD_FOLDER / filename) else LEGACY_UPLOAD_FOLDER
         return send_from_directory(folder, filename, max_age=86400)
 
     @app.context_processor
@@ -1576,6 +1709,7 @@ def register_routes(app):
 
     @app.get("/")
     def index():
+        from enterprise_downloads import home_context
         settings = get_settings()
         return render_template(
             "public/index.html",
@@ -1589,21 +1723,30 @@ def register_routes(app):
             testimonials=get_public_testimonials(),
             faqs=FAQ.query.filter_by(is_active=True).order_by(FAQ.position, FAQ.id).all(),
             social_links=get_public_social_links(),
+            **home_context(),
         )
 
     @app.get("/robots.txt")
     def robots_txt():
         lines = [
             "User-agent: *",
+            "Disallow: /admin",
+            "Disallow: /descargar/",
+            "Disallow: /firmar/",
             "Allow: /",
-            f"Sitemap: {request.url_root.rstrip('/')}/sitemap.xml",
+            f"Sitemap: {os.getenv('BASE_URL', request.url_root).rstrip('/')}/sitemap.xml",
         ]
         return Response("\n".join(lines), mimetype="text/plain")
 
     @app.get("/sitemap.xml")
     def sitemap_xml():
-        base_url = request.url_root.rstrip("/")
+        base_url = os.getenv("BASE_URL", request.url_root).rstrip("/")
         urls = [base_url + path for path in ["/", "/descargas", "/solicitar-servicio", "/servicios", "/portafolio", "/nosotros", "/contacto", "/politica-de-calidad", "/preguntas-frecuentes", "/privacy-policy", "/terms-and-conditions"]]
+        urls.extend(base_url + path for path in ["/suite", "/documentacion", "/legal", "/soporte"])
+        from enterprise_catalog import catalog_products
+        urls.extend(base_url + product["url"] for product in catalog_products())
+        urls.extend(base_url + url_for("manual_detail", slug=item.slug) for item in Manual.query.filter_by(is_active=True, status="publicado", deleted_at=None))
+        urls = [url.replace("&", "&amp;") for url in urls]
         body = "\n".join(f"  <url><loc>{url}</loc></url>" for url in urls)
         xml = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}\n</urlset>'
         return Response(xml, mimetype="application/xml")
@@ -1621,23 +1764,13 @@ def register_routes(app):
             section = "programas"
         elif request.path.endswith("/manuales"):
             section = "manuales"
-        programs = Program.query.filter_by(is_active=True, status="publicado", deleted_at=None).order_by(Program.is_featured.desc(), Program.updated_at.desc()).all()
-        manuals = Manual.query.filter_by(is_active=True, status="publicado", deleted_at=None).order_by(Manual.updated_at.desc()).all()
-        def available(item):
-            if item.external_url:
-                return bool(clean_url(item.external_url))
-            if not item.file_path:
-                return False
-            path = (PRIVATE_STORAGE / item.file_path).resolve()
-            return path.is_relative_to(PRIVATE_STORAGE) and path.is_file()
-        programs = [item for item in programs if available(item)]
-        manuals = [item for item in manuals if available(item)]
-        return render_template("public/downloads.html", section=section, programs=programs, manuals=manuals)
+        from enterprise_downloads import downloads_page
+        return downloads_page(section)
 
     @app.get("/programas/<slug>")
     def program_detail(slug):
-        item = Program.query.filter_by(slug=slug, is_active=True, status="publicado", deleted_at=None).first_or_404()
-        return render_template("public/download_detail.html", kind="programa", item=item)
+        from enterprise_catalog import product_response
+        return product_response(slug)
 
     @app.get("/manuales/<slug>")
     def manual_detail(slug):
@@ -1647,6 +1780,16 @@ def register_routes(app):
     @app.get("/descargar/programa/<slug>")
     def download_program(slug):
         item = Program.query.filter_by(slug=slug, is_active=True, status="publicado", deleted_at=None).first_or_404()
+        from enterprise_catalog import public_product
+        public_product(item.slug)
+        from enterprise_downloads import current_releases, device_from
+        releases = current_releases([item.id]).get(item.id, [])
+        if releases:
+            device = device_from(request.headers.get("User-Agent"))
+            match = next((r for r in releases if r.platform_code == device), releases[0] if len(releases) == 1 else None)
+            if match:
+                return redirect(url_for("enterprise_downloads.download_current", slug=item.slug, platform=match.platform_code))
+            return redirect(url_for("program_detail", slug=item.slug) + "#descargar")
         return serve_download(item, "programa")
 
     @app.get("/descargar/manual/<slug>")
@@ -1658,6 +1801,17 @@ def register_routes(app):
     def request_service():
         services = Service.query.filter_by(is_active=True).order_by(Service.position, Service.id).all()
         if request.method == "POST":
+            from quotations import rate_limit
+            if request.form.get("website"):
+                flash("No se pudo procesar la solicitud.", "danger")
+                return redirect(url_for("request_service"))
+            try:
+                if not rate_limit("service-request", 3, 600):
+                    return redirect(url_for("request_service")), 429, {"Retry-After": "600"}
+            except Exception:
+                db.session.rollback()
+                current_app.logger.warning("service_request_rate_limit_failed")
+                return redirect(url_for("request_service")), 503
             email = normalize_email(form_text("email", 180), required=True)
             required = {
                 "full_name": form_text("full_name", 180),
@@ -1725,14 +1879,42 @@ def register_routes(app):
                     sha256=upload["sha256"],
                 ))
             document = create_service_document(service_request)
-            company_recipient = notification_recipient(required["requested_service"], channel="support")
-            send_configured_email(
-                company_recipient,
-                f"Nueva solicitud de servicio - {service_request.requested_service}",
-                f"Cliente: {customer.full_name}\nCorreo: {customer.email}\nServicio: {service_request.requested_service}\nDocumento: {document.code}",
-                "service_request_notification",
+            company_recipient = notification_recipient(
+                f"{service_request.requested_service} {service_request.service_type}"
             )
+            received_at = local_email_timestamp(service_request.created_at)
+            service_body = (
+                f"Solicitud de servicio: {document.code}\n"
+                f"Fecha de recepción: {received_at:%d/%m/%Y %H:%M} (República Dominicana)\n"
+                f"Nombre: {customer.full_name}\nEmpresa: {customer.company or 'No indicada'}\n"
+                f"Correo: {customer.email}\nTeléfono: {customer.phone}\n"
+                f"Servicio: {service_request.requested_service}\n"
+                f"Descripción: {service_request.need_description}\n"
+                f"Modalidad: {service_request.modality}\nPrioridad: {service_request.priority}"
+            )
+            # Commit the request before SMTP so a provider failure cannot lose the lead.
             db.session.commit()
+            try:
+                send_configured_email(
+                    company_recipient,
+                    f"Nueva solicitud de servicio - {service_request.requested_service}",
+                    service_body,
+                    "service_request_notification",
+                    html_body=render_template(
+                        "email/service_request.html",
+                        customer=customer,
+                        service_request=service_request,
+                        document=document,
+                        timestamp=received_at,
+                        recipient=company_recipient,
+                    ),
+                    reply_to=customer.email,
+                    message_id=f"<afcyber-service-{service_request.id}@afcybersolutions.com.do>",
+                )
+                db.session.commit()
+            except Exception:
+                db.session.rollback()
+                current_app.logger.warning("service_request_notification_failed request_id=%s", service_request.id)
             flash("Solicitud recibida. Si el correo está configurado, recibirás el enlace de revisión y firma.", "success")
             return redirect(url_for("request_service"))
         return render_template("public/service_request.html", services=services)
@@ -1829,8 +2011,101 @@ def register_routes(app):
 
     @app.post("/contact")
     def contact():
-        from quotations import process_submission
-        return process_submission(send_configured_email, normalize_email, social_links=get_public_social_links())
+        if "quote_nonce" in request.form or "accepted_privacy" in request.form:
+            from quotations import process_submission
+            return process_submission(
+                send_configured_email,
+                normalize_email,
+                social_links=get_public_social_links(),
+            )
+        from quotations import rate_limit
+        if request.form.get("website"):
+            flash("No se pudo procesar la solicitud.", "danger")
+            return redirect(url_for("index") + "#contacto")
+        try:
+            if not rate_limit("contact-legacy", 5, 600):
+                return redirect(url_for("index") + "#contacto"), 429, {"Retry-After": "600"}
+        except Exception:
+            db.session.rollback()
+            current_app.logger.warning("contact_rate_limit_failed")
+            return redirect(url_for("index") + "#contacto"), 503
+        name = form_text("name", 160)
+        phone = form_text("phone", 60)
+        message = form_text("message", 5000)
+        email = normalize_email(form_text("email", 160))
+        if email is None:
+            return redirect(url_for("index") + "#contacto")
+        if phone and not re.fullmatch(r"[+()\d\s.-]{6,60}", phone):
+            flash("Revisa el teléfono de contacto.", "danger")
+            return redirect(url_for("index") + "#contacto")
+        requested_service = form_text("requested_service", 160) or "Consulta general"
+        if not name or not phone or not message:
+            flash("Completa nombre, teléfono y mensaje.", "danger")
+            return redirect(url_for("index") + "#contacto")
+        contact_message = ContactMessage(
+            name=name,
+            company=form_text("company", 160),
+            phone=phone,
+            email=email,
+            requested_service=requested_service,
+            message=message,
+        )
+        db.session.add(contact_message)
+        db.session.commit()
+        recipient = notification_recipient(requested_service)
+        received_at = local_email_timestamp(contact_message.created_at)
+        admin_delivery = None
+        try:
+            admin_delivery = send_configured_email(
+                recipient,
+                f"Nueva solicitud de contacto - {requested_service}",
+                (
+                    f"Solicitud de contacto: CONTACT-{contact_message.id:06d}\n"
+                    f"Fecha de recepción: {received_at:%d/%m/%Y %H:%M} (República Dominicana)\n"
+                    f"Nombre: {name}\nEmpresa: {contact_message.company or 'No indicada'}\n"
+                    f"Correo: {email or 'No indicado'}\nTeléfono: {phone}\n"
+                    f"Servicio solicitado: {requested_service}\nMensaje: {message}"
+                ),
+                "contact_notification",
+                html_body=render_template(
+                    "email/contact.html",
+                    contact=contact_message,
+                    timestamp=received_at,
+                    identifier=f"CONTACT-{contact_message.id:06d}",
+                    recipient=recipient,
+                    admin=True,
+                ),
+                reply_to=email or None,
+                message_id=f"<afcyber-contact-{contact_message.id}@afcybersolutions.com.do>",
+            )
+            if email:
+                send_configured_email(
+                    email,
+                    "Hemos recibido tu mensaje - AFCyber Solutions",
+                    (
+                        f"Recibimos tu mensaje de contacto CONTACT-{contact_message.id:06d}.\n"
+                        "Un asesor revisará la solicitud y te responderá por un canal oficial."
+                    ),
+                    "contact_confirmation",
+                    html_body=render_template(
+                        "email/contact.html",
+                        contact=contact_message,
+                        timestamp=received_at,
+                        identifier=f"CONTACT-{contact_message.id:06d}",
+                        recipient=email,
+                        admin=False,
+                    ),
+                    message_id=f"<afcyber-contact-confirmation-{contact_message.id}@afcybersolutions.com.do>",
+                )
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            current_app.logger.warning("contact_notification_failed request_id=%s", contact_message.id)
+        if email_accepted(admin_delivery):
+            flash("Mensaje recibido. Te contactaremos pronto.", "success")
+        else:
+            flash("Mensaje guardado. La notificación por correo está pendiente de configuración o reintento.", "success")
+        return redirect(url_for("index") + "#contacto")
 
     @app.route("/admin/login", methods=["GET", "POST"])
     def admin_login():
@@ -1848,6 +2123,7 @@ def register_routes(app):
             if user and user.is_active_admin and user.check_password(request.form.get("password", "")):
                 session.pop("_login_attempts", None)
                 session.pop("_login_lock_until", None)
+                session.clear()
                 login_user(user)
                 return redirect(url_for("admin_dashboard"))
             attempts = int(session.get("_login_attempts", 0) or 0) + 1
@@ -1867,18 +2143,8 @@ def register_routes(app):
     @app.get("/admin")
     @login_required
     def admin_dashboard():
-        return render_template("admin/dashboard.html", totals={
-            "messages": ContactMessage.query.filter_by(is_read=False).count(),
-            "services": Service.query.count(),
-            "projects": PortfolioProject.query.count(),
-            "testimonials": Testimonial.query.count(),
-            "plans": Plan.query.count(),
-            "faqs": FAQ.query.count(),
-            "programs": Program.query.filter_by(deleted_at=None).count(),
-            "manuals": Manual.query.filter_by(deleted_at=None).count(),
-            "requests": ServiceRequest.query.filter_by(deleted_at=None).count(),
-            "documents": ServiceDocument.query.filter_by(deleted_at=None).count(),
-        }, messages=ContactMessage.query.order_by(ContactMessage.created_at.desc()).limit(6).all())
+        from enterprise_security import dashboard_response
+        return dashboard_response()
 
     register_admin_routes(app)
 
@@ -1888,8 +2154,26 @@ def register_routes(app):
 
     @app.errorhandler(500)
     def server_error(error):
-        db.session.rollback()
-        return render_template("public/error.html", code=500, title="Error interno", message="Ocurrió un problema temporal. Intenta nuevamente o contáctanos por WhatsApp."), 500
+        try:
+            db.session.rollback()
+        except Exception:
+            current_app.logger.warning("error_handler_rollback_failed")
+        try:
+            body = render_template(
+                "public/error.html",
+                code=500,
+                title="Error interno",
+                message="Ocurrió un problema temporal. Intenta nuevamente o contáctanos por WhatsApp.",
+            )
+        except Exception:
+            current_app.logger.warning("server_error_page_render_failed")
+            body = (
+                "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\">"
+                "<title>Error interno</title></head><body>"
+                "<h1>Error interno</h1><p>Ocurrió un problema temporal. Intenta nuevamente.</p>"
+                "</body></html>"
+            )
+        return body, 500
 
 
 def get_public_testimonials():
@@ -2348,7 +2632,7 @@ def download_admin_routes(app):
                     flash("El programa necesita nombre.", "danger")
                     return redirect(url_for("admin_downloads"))
                 upload = save_private_upload(request.files.get("program_file"), ALLOWED_PROGRAM_FILES, INSTALLER_STORAGE)
-                external_url = clean_url(form_text("external_url", 500))
+                external_url = official_url(form_text("external_url", 500))
                 if not upload and not external_url:
                     flash("Agrega un instalador privado o una URL externa segura.", "danger")
                     return redirect(url_for("admin_downloads"))
@@ -2394,7 +2678,7 @@ def download_admin_routes(app):
                     flash("El manual necesita título.", "danger")
                     return redirect(url_for("admin_downloads"))
                 upload = save_private_upload(request.files.get("manual_file"), ALLOWED_MANUAL_FILES, MANUAL_STORAGE)
-                external_url = clean_url(form_text("external_url", 500))
+                external_url = official_url(form_text("external_url", 500))
                 if not upload and not external_url:
                     flash("Agrega un PDF privado o una URL externa segura.", "danger")
                     return redirect(url_for("admin_downloads"))
@@ -2422,9 +2706,10 @@ def download_admin_routes(app):
                 db.session.commit()
                 flash("Manual creado.", "success")
                 return redirect(url_for("admin_downloads"))
+        from enterprise_downloads import admin_context
         return render_template(
             "admin/downloads.html",
-            programs=Program.query.filter_by(deleted_at=None).order_by(Program.updated_at.desc()).all(),
+            **admin_context(),
             manuals=Manual.query.filter_by(deleted_at=None).order_by(Manual.updated_at.desc()).all(),
         )
 
@@ -2440,7 +2725,7 @@ def download_admin_routes(app):
             ("requirements", 5000), ("status", 40),
         ]:
             setattr(program, field, form_text(field, limit))
-        program.external_url = clean_url(form_text("external_url", 500))
+        program.external_url = official_url(form_text("external_url", 500))
         program.updated_on = parse_date(form_text("updated_on", 20))
         manual_id = form_int("manual_id", "Manual relacionado", default=0, min_value=0)
         if manual_id is None:
@@ -2472,7 +2757,7 @@ def download_admin_routes(app):
         manual.slug = unique_slug(Manual, manual.title, current_id=manual.id)
         for field, limit in [("related_item", 180), ("category", 120), ("version", 60), ("description", 6000), ("status", 40)]:
             setattr(manual, field, form_text(field, limit))
-        manual.external_url = clean_url(form_text("external_url", 500))
+        manual.external_url = official_url(form_text("external_url", 500))
         manual.updated_on = parse_date(form_text("updated_on", 20))
         manual.is_active = checkbox_value("is_active")
         upload = save_private_upload(request.files.get("manual_file"), ALLOWED_MANUAL_FILES, MANUAL_STORAGE)
