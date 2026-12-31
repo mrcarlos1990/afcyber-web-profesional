@@ -35,10 +35,11 @@ class ConsolidationTests(unittest.TestCase):
         with patch.dict("os.environ",{},clear=True):
             self.assertEqual(_quote_recipient("Software"),"cotizaciones@afcybersolutions.com.do")
 
-    def test_startup_has_no_automatic_migrations(self):
+    def test_startup_migrates_before_serving(self):
+        # Render publica al fusionar: si la migración falla, la versión anterior sigue en línea.
         root=Path(__file__).resolve().parents[1]
         for name in ["Procfile","render.yaml"]:
-            self.assertNotIn("flask db upgrade",(root/name).read_text())
+            self.assertIn("flask db upgrade && gunicorn app:app",(root/name).read_text(encoding="utf-8"))
 
     def test_deferred_application_initialization_is_thread_safe(self):
         import app as module

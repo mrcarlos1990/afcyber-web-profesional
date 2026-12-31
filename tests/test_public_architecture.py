@@ -49,11 +49,10 @@ class PublicArchitectureTests(unittest.TestCase):
         self.assertLessEqual(home.count('class="accordion-item"'), 3)
         self.assertGreaterEqual(full.count('class="accordion-item"'), home.count('class="accordion-item"'))
 
-    def test_render_startup_is_independent_of_explicit_migrations(self):
+    def test_render_startup_and_health_check(self):
         for file in ['render.yaml', 'Procfile']:
             config = (ROOT/file).read_text(encoding='utf-8')
             self.assertIn('gunicorn app:app', config)
-            self.assertNotIn('flask db upgrade &&', config)
         self.assertIn('healthCheckPath: /health', (ROOT/'render.yaml').read_text(encoding='utf-8'))
 
     def test_production_password_guard_is_preserved(self):

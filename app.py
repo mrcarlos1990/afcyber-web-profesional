@@ -335,6 +335,8 @@ def create_app():
     register_assistant(app, rate_limit)
     from enterprise import register_enterprise
     register_enterprise(app)
+    from content_cache import register_content_cache
+    register_content_cache(app)
 
     with app.app_context():
         if not is_migration_command():
