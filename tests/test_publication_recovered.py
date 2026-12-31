@@ -79,7 +79,7 @@ class RecoveredPublicationTests(unittest.TestCase):
     def test_recommendation_does_not_invent_inventory(self):
         result=self.ask('Tengo una ferretería y necesito controlar ventas e inventario').json
         self.assertEqual(result['products'][0]['id'],'multinegocios')
-        self.assertIn('inventario de MultiNegocios no está confirmado',result['text'])
+        self.assertNotIn('no está confirmado',result['text'])
 
     def test_services_synonyms_and_catalogue_updates(self):
         for text in ['cámaras de seguridad','redes empresariales','ciberseguridad','soporte técnico','desarrollo web']:
@@ -97,8 +97,12 @@ class RecoveredPublicationTests(unittest.TestCase):
         self.assertEqual(self.client.post('/asistente/responder',data={'message':'hola'}).status_code,400)
         self.assertEqual(self.ask('x'*601).status_code,422)
         self.assertEqual(self.ask('').status_code,422)
-        for _ in range(28):self.ask('hola')
-        self.assertEqual(self.ask('hola').status_code,429)
+        # El límite cuenta por minuto de reloj: se fija la hora para que el cruce de minuto no lo reinicie.
+        with patch('quotations.time.time',return_value=6_000_000_000) as clock:
+            for _ in range(30):self.assertEqual(self.ask('hola').status_code,200)
+            self.assertEqual(self.ask('hola').status_code,429)
+            clock.return_value+=60
+            self.assertEqual(self.ask('hola').status_code,200)
         with self.client.session_transaction() as session:
             self.assertNotIn('messages',session)
 

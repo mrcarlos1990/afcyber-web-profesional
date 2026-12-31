@@ -21,6 +21,12 @@
           <span><strong>Dirigido a</strong>{{ item.target_business or 'No indicado' }}</span>
           {% endif %}
         </div>
+        {% if kind == "manual" %}{% set pages = manual_pages(item) %}{% if pages %}
+        <section class="manual-reader" aria-labelledby="manual-texto"><h2 id="manual-texto">Leer el manual aquí</h2>
+          <p class="muted">Texto del PDF por página. Las imágenes y el formato están en el archivo descargable.</p>
+          {% if pages|length > 1 %}<nav aria-label="Páginas del manual">{% for page in pages %}<a href="#pagina-{{ page.page }}">Página {{ page.page }}</a>{% endfor %}</nav>{% endif %}
+          {% for page in pages %}<article id="pagina-{{ page.page }}" tabindex="-1"><h3>Página {{ page.page }}</h3><p>{{ page.text }}</p></article>{% endfor %}
+        </section>{% endif %}{% endif %}
         {% if kind == "programa" and item.requirements %}
         <div class="detail-copy"><h2>Requisitos mínimos</h2><p>{{ item.requirements }}</p></div>
         {% endif %}

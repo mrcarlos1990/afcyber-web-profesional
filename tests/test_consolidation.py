@@ -6,7 +6,6 @@ import test_app
 from extensions import db
 from models import Program
 from enterprise_catalog import ProductProfile,ProductOffer,amount
-from assistant import product_score
 from quotations import _quote_recipient
 from unittest.mock import patch
 
@@ -16,7 +15,11 @@ class ConsolidationTests(unittest.TestCase):
     csrf_token=test_app.AppTests.csrf_token
 
     def test_empty_alias_cannot_recommend_unrelated_product(self):
-        self.assertEqual(product_score("pregunta desconocida",{"name":"AFCyber","keywords":[""]}),product_score("pregunta desconocida",{"name":"AFCyber","keywords":[]}))
+        from assistant_engine import Conversation
+        with self.app.test_request_context("/"):
+            talk=Conversation()
+            for product in talk.products:product["keywords"]=[""]
+            self.assertEqual(talk.match_products(talk.needs("pregunta desconocida")),[])
 
     def test_price_requires_currency_in_database(self):
         with self.app.app_context():

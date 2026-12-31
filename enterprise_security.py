@@ -75,7 +75,7 @@ def required_permission(path):
     mapping=[
         ("/admin/enterprise/roles","users.manage"),("/admin/enterprise/auditoria","audit.read"),
         ("/admin/users","users.manage"),("/admin/enterprise/catalogo","catalog.write"),("/admin/enterprise/recursos","catalog.write"),("/admin/enterprise/productos","catalog.write"),
-        ("/admin/enterprise/imagenes","catalog.write"),("/admin/applications","downloads.write"),
+        ("/admin/enterprise/imagenes","catalog.write"),("/admin/enterprise/conocimiento","catalog.write"),("/admin/applications","downloads.write"),
         ("/admin/downloads","downloads.write"),("/admin/enterprise/documentacion","documents.write"),
         ("/admin/enterprise/legal","legal.write"),("/admin/enterprise/textos","content.write"),("/admin/cotizaciones","quotes.write"),
         ("/admin/messages","leads.read"),("/admin/service-requests","support.write"),

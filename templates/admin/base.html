@@ -25,6 +25,7 @@
       {% if can_admin_url(url_for('enterprise_content.legal_drafts')) %}<a href="{{ url_for('enterprise_content.legal_drafts') }}"><i class="fa-solid fa-scale-balanced"></i>Borradores legales</a>{% endif %}
       {% if can_admin_url(url_for('enterprise.manage_products')) %}<a href="{{ url_for('enterprise.manage_products') }}"><i class="fa-solid fa-layer-group"></i>Catálogo Enterprise</a>{% endif %}
       {% if can_admin_url(url_for('admin_afcyber_prestamos_app')) %}<a href="{{ url_for('admin_afcyber_prestamos_app') }}"><i class="fa-brands fa-android"></i>Versiones Android</a>{% endif %}
+      {% if can_admin_url(url_for('knowledge.index')) %}<a href="{{ url_for('knowledge.index') }}"><i class="fa-solid fa-comments"></i>Asistente virtual</a>{% endif %}
       {% if can_admin_url(url_for('admin_downloads')) %}<a href="{{ url_for('admin_downloads') }}"><i class="fa-solid fa-download"></i>Descargas</a>{% endif %}
       {% if can_admin_url(url_for('admin_service_requests')) %}<a href="{{ url_for('admin_service_requests') }}"><i class="fa-solid fa-clipboard-list"></i>Solicitudes</a>{% endif %}
       {% if can_admin_url(url_for('admin_documents')) %}<a href="{{ url_for('admin_documents') }}"><i class="fa-solid fa-file-signature"></i>Documentos y firmas</a>{% endif %}

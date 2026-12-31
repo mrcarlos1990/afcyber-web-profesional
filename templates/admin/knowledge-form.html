@@ -1,0 +1,30 @@
+{% extends 'admin/base.html' %}{% macro val(key) %}{{ values[key] if values else (item[key] if item and item[key] is not none else '') }}{% endmacro %}{% block content %}
+<header class="admin-header"><h1>{{ item.name if item else 'Añadir función' }}</h1><a href="{{ url_for('knowledge.index') }}">Volver al asistente</a></header>
+{% if errors %}<div class="alert alert-danger" role="alert">{% for error in errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+{% if source=='cambiada' %}<div class="alert alert-warning">La página del manual cambió desde la última revisión. El asistente no muestra estos pasos hasta que los compares y guardes.</div>{% elif source=='retirada' %}<div class="alert alert-warning">El manual ya no es público. El asistente no muestra esta función.</div>{% endif %}
+<form class="stacked-form" method="post"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+<section class="admin-card"><h2>Función</h2><div class="admin-form-grid">
+<label>Programa<select class="form-control" name="product_id" required><option value="">Elige</option>{% for row in programs %}<option value="{{ row.id }}"{% if val('product_id')|string==row.id|string %} selected{% endif %}>{{ row.name }}</option>{% endfor %}</select></label>
+<label>Plataforma<select class="form-control" name="platform">{% for key,label in platforms.items() %}<option value="{{ key }}"{% if val('platform')|string==key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label>Versión<input class="form-control" name="version" maxlength="60" value="{{ val('version') }}"></label>
+<label>Módulo<input class="form-control" name="module" maxlength="120" required value="{{ val('module') }}"></label>
+<label>Nombre de la función<input class="form-control" name="name" maxlength="160" required value="{{ val('name') }}"></label>
+<label>Orden en el índice<input class="form-control" type="number" min="0" max="9999" name="position" value="{{ val('position') or 0 }}"></label></div>
+<label>Otras formas de pedirla, una por línea<textarea class="form-control" name="synonyms" rows="5" maxlength="2000">{{ val('synonyms') }}</textarea></label></section>
+<section class="admin-card"><h2>Explicación</h2>
+<label>Qué resuelve<textarea class="form-control" name="summary" rows="3" maxlength="2000">{{ val('summary') }}</textarea></label>
+<label>Requisitos<textarea class="form-control" name="requirements" rows="2" maxlength="1500">{{ val('requirements') }}</textarea></label>
+<label>Permisos<input class="form-control" name="permissions" maxlength="600" value="{{ val('permissions') }}"></label>
+<label>Pasos, uno por línea, con el nombre exacto de cada botón<textarea class="form-control" name="steps" rows="8" maxlength="6000">{{ val('steps') }}</textarea></label>
+<label>Resultado esperado<textarea class="form-control" name="result" rows="2" maxlength="1500">{{ val('result') }}</textarea></label>
+<label>Ejemplo con datos ficticios<textarea class="form-control" name="example" rows="3" maxlength="2000">{{ val('example') }}</textarea></label>
+<label>Errores frecuentes, uno por línea: problema | solución<textarea class="form-control" name="troubles" rows="4" maxlength="4000">{{ val('troubles') }}</textarea></label></section>
+<section class="admin-card"><h2>Fuente y publicación</h2><div class="admin-form-grid">
+<label>Manual<select class="form-control" name="manual_id"><option value="">Ficha pública, sin manual</option>{% for row in manuals %}<option value="{{ row.id }}"{% if val('manual_id')|string==row.id|string %} selected{% endif %}>{{ row.title }} {{ row.version }}</option>{% endfor %}</select></label>
+<label>Página<input class="form-control" type="number" min="1" name="source_page" value="{{ val('source_page') }}"></label>
+<label>Sección<input class="form-control" name="source_section" maxlength="160" value="{{ val('source_section') }}"></label>
+<label>Estado<select class="form-control" name="status">{% for key,label in statuses.items() %}<option value="{{ key }}"{% if (val('status')|string or 'pendiente')==key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label></div>
+{% if source_text %}<details class="edit-item"><summary>Texto de la página citada</summary><p style="white-space:pre-line">{{ source_text }}</p></details>{% endif %}
+<label class="check-line"><input type="checkbox" name="reviewed"> Comparé la explicación con la fuente</label>
+<label class="check-line"><input type="checkbox" name="published"{% if (values and values.published) or (not values and item and item.published) %} checked{% endif %}> Publicar en el asistente</label>
+<button class="btn btn-primary">Guardar función</button></section></form>{% endblock %}
